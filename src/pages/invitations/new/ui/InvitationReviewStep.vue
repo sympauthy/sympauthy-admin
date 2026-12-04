@@ -1,32 +1,30 @@
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n'
 import { InformationCircleIcon } from '@heroicons/vue/20/solid'
-import { SaAlert, SaDefinitionList, SaDefinitionRow, SaEmptyValue, SaTag } from '@sympauthy/design'
-import {
-  audienceRegistrationModeColor,
-  audienceRegistrationModeKey,
-  type AudienceResource
-} from '@/entities/audience'
+import { SaAlert, SaDefinitionList, SaDefinitionRow, SaEmptyValue } from '@sympauthy/design'
+import { type AudienceResource, AudienceRegistrationModeTag } from '@/entities/audience'
 import { claimValueLabel } from '@/entities/claim'
 import { InvitationClaimLockTag } from '@/entities/invitation'
 import { CommonButton } from '@/shared/ui'
 import { formatDateTime } from '@/shared/lib'
 import type { InvitationDraft } from '../model/InvitationDraft'
 
+interface Props {
+  draft: InvitationDraft
+  audience: AudienceResource | undefined
+  /** When the invitation would expire if it were created now, as the API writes a date. */
+  expiresAt: string | null
+  /** The server's refusal of the creation, kept until the operator leaves the step. */
+  error?: string | null
+  /** Holds the answers where they are, while the creation is in flight. */
+  disabled?: boolean
+}
+
 /** Everything the invitation will hold, each answer leading back to the step that asked for it. */
-withDefaults(
-  defineProps<{
-    draft: InvitationDraft
-    audience: AudienceResource | undefined
-    /** When the invitation would expire if it were created now, as the API writes a date. */
-    expiresAt: string | null
-    /** The server's refusal of the creation, kept until the operator leaves the step. */
-    error?: string | null
-  }>(),
-  {
-    error: null
-  }
-)
+withDefaults(defineProps<Props>(), {
+  error: null,
+  disabled: false
+})
 
 defineEmits<{
   edit: [step: 'audience' | 'claims' | 'details']
@@ -51,12 +49,12 @@ const { t } = useI18n()
         <div class="flex items-start justify-between gap-3">
           <span class="flex min-h-control flex-wrap items-center gap-2">
             <span class="font-mono">{{ draft.audienceId }}</span>
-            <SaTag v-if="audience" :color="audienceRegistrationModeColor(audience)">
-              {{ t(audienceRegistrationModeKey(audience)) }}
-            </SaTag>
+            <AudienceRegistrationModeTag v-if="audience" :audience="audience" />
           </span>
           <CommonButton
             variant="text"
+            class="shrink-0"
+            :disabled="disabled"
             :label="t('pages.invitationNew.review.edit')"
             :aria-label="t('pages.invitationNew.review.editAudience')"
             @click="$emit('edit', 'audience')"
@@ -82,6 +80,8 @@ const { t } = useI18n()
           </span>
           <CommonButton
             variant="text"
+            class="shrink-0"
+            :disabled="disabled"
             :label="t('pages.invitationNew.review.edit')"
             :aria-label="t('pages.invitationNew.review.editClaims')"
             @click="$emit('edit', 'claims')"
@@ -97,6 +97,8 @@ const { t } = useI18n()
           </span>
           <CommonButton
             variant="text"
+            class="shrink-0"
+            :disabled="disabled"
             :label="t('pages.invitationNew.review.edit')"
             :aria-label="t('pages.invitationNew.review.editNote')"
             @click="$emit('edit', 'details')"
@@ -122,6 +124,8 @@ const { t } = useI18n()
           </span>
           <CommonButton
             variant="text"
+            class="shrink-0"
+            :disabled="disabled"
             :label="t('pages.invitationNew.review.edit')"
             :aria-label="t('pages.invitationNew.review.editExpiry')"
             @click="$emit('edit', 'details')"

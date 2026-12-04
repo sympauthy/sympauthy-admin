@@ -14,28 +14,27 @@ import {
 } from '@sympauthy/design'
 import { ClaimTags, type ClaimResource } from '@/entities/claim'
 import { CommonButton } from '@/shared/ui'
-import type { InvitationDraftClaim } from '../model/InvitationDraft'
+import { invitationDraftClaimHasValue, type InvitationDraftClaim } from '../model/InvitationDraft'
+
+interface Props {
+  /** The claims the chosen audience accepts, whether or not a row holds them already. */
+  offered: ClaimResource[]
+  /** While the claims the audience accepts are read. */
+  loading?: boolean
+  error?: string | null
+  /** Marks each row without a value, once Continue was pressed with one. */
+  invalid?: boolean
+}
 
 /**
  * The claims the invitation pre-assigns: a row each, with a value fitting the claim's type and
  * whether the person signing up may change it.
  */
-const props = withDefaults(
-  defineProps<{
-    /** The claims the chosen audience accepts, whether or not a row holds them already. */
-    offered: ClaimResource[]
-    /** While the claims the audience accepts are read. */
-    loading?: boolean
-    error?: string | null
-    /** Marks each row without a value, once Continue was pressed with one. */
-    invalid?: boolean
-  }>(),
-  {
-    loading: false,
-    error: null,
-    invalid: false
-  }
-)
+const props = withDefaults(defineProps<Props>(), {
+  loading: false,
+  error: null,
+  invalid: false
+})
 
 const claims = defineModel<InvitationDraftClaim[]>({ required: true })
 
@@ -50,31 +49,23 @@ const addable = computed<SaListboxOption[]>(() => {
     .map((claim) => ({ value: claim.id, label: claim.id }))
 })
 
-function inputId(claim: ClaimResource): string {
-  return `${idPrefix}-${claim.id}`
-}
-
-function errorId(claim: ClaimResource): string {
-  return `${inputId(claim)}-error`
-}
-
-function isMissing(row: InvitationDraftClaim): boolean {
-  return props.invalid && row.value === ''
-}
-
-/** The type of field a claim's value is typed in, where a choice does not fit it better. */
-function inputType(claim: ClaimResource): string {
+/**
+ * The type of field a claim's value is typed in, where a choice does not fit it better, and the
+ * keyboard a phone opens for it. A number is typed as text: a `number` field hands its value back
+ * as a number, which reads `007` as 7, and the server takes every value as text.
+ */
+function field(claim: ClaimResource): { type: string; inputmode?: 'numeric' } {
   switch (claim.type) {
     case 'date':
-      return 'date'
+      return { type: 'date' }
     case 'email':
-      return 'email'
+      return { type: 'email' }
     case 'number':
-      return 'number'
+      return { type: 'text', inputmode: 'numeric' }
     case 'phone_number':
-      return 'tel'
+      return { type: 'tel' }
     default:
-      return 'text'
+      return { type: 'text' }
   }
 }
 
@@ -92,10 +83,6 @@ function choices(claim: ClaimResource): { value: string; label: string }[] | nul
   return null
 }
 
-function update(index: number, patch: Partial<InvitationDraftClaim>) {
-  claims.value = claims.value.map((row, at) => (at === index ? { ...row, ...patch } : row))
-}
-
 /** What the toggle says a row's claim is at sign-up, and what pressing it does, for a screen reader. */
 function lockToggle(row: InvitationDraftClaim) {
   return row.locked
@@ -111,6 +98,27 @@ function lockToggle(row: InvitationDraftClaim) {
         label: t('terms.invitation.claimLock.editable'),
         hint: t('pages.invitationNew.claims.editableHint', { claim: row.claim.id })
       }
+}
+
+/** Each row with what its controls are drawn from, worked out once per render. */
+const rows = computed(() =>
+  claims.value.map((row, index) => {
+    const inputId = `${idPrefix}-${row.claim.id}`
+    return {
+      row,
+      index,
+      inputId,
+      errorId: `${inputId}-error`,
+      missing: props.invalid && !invitationDraftClaimHasValue(row),
+      choices: choices(row.claim),
+      field: field(row.claim),
+      toggle: lockToggle(row)
+    }
+  })
+)
+
+function update(index: number, patch: Partial<InvitationDraftClaim>) {
+  claims.value = claims.value.map((row, at) => (at === index ? { ...row, ...patch } : row))
 }
 
 function remove(index: number) {
@@ -150,16 +158,13 @@ function onPick(claimId: string) {
 
       <ul v-if="claims.length > 0" :aria-label="t('pages.invitationNew.claims.title')">
         <li
-          v-for="(row, index) in claims"
+          v-for="{ row, index, inputId, errorId, missing, choices, field, toggle } in rows"
           :key="row.claim.id"
           class="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-gray-200 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start"
         >
           <!-- Its first line centred on the control beside it, which is a target tall. -->
           <div class="flex min-h-control flex-wrap items-center gap-2">
-            <label
-              :for="inputId(row.claim)"
-              class="text-sm font-medium wrap-anywhere text-gray-900"
-            >
+            <label :for="inputId" class="text-sm font-medium wrap-anywhere text-gray-900">
               {{ row.claim.id }}
             </label>
             <ClaimTags :identifier="row.claim.identifier" />
@@ -167,48 +172,45 @@ function onPick(claimId: string) {
 
           <div class="col-span-2 row-start-2 space-y-1 sm:col-span-1 sm:col-start-2 sm:row-start-1">
             <SaSelect
-              v-if="choices(row.claim)"
-              :id="inputId(row.claim)"
+              v-if="choices"
+              :id="inputId"
               :model-value="row.value"
-              :invalid="isMissing(row)"
-              :aria-describedby="isMissing(row) ? errorId(row.claim) : undefined"
+              :invalid="missing"
+              :aria-describedby="missing ? errorId : undefined"
               @update:model-value="update(index, { value: $event })"
             >
               <option value="" disabled>{{ t('pages.invitationNew.claims.choose') }}</option>
-              <option
-                v-for="choice in choices(row.claim)"
-                :key="choice.value"
-                :value="choice.value"
-              >
+              <option v-for="choice in choices" :key="choice.value" :value="choice.value">
                 {{ choice.label }}
               </option>
             </SaSelect>
             <SaInput
               v-else
-              :id="inputId(row.claim)"
-              :type="inputType(row.claim)"
+              :id="inputId"
+              :type="field.type"
+              :inputmode="field.inputmode"
               :model-value="row.value"
-              :invalid="isMissing(row)"
-              :aria-describedby="isMissing(row) ? errorId(row.claim) : undefined"
+              :invalid="missing"
+              :aria-describedby="missing ? errorId : undefined"
               @update:model-value="update(index, { value: $event })"
             />
             <SaFieldError
-              v-if="isMissing(row)"
-              :id="errorId(row.claim)"
+              v-if="missing"
+              :id="errorId"
               :message="t('pages.invitationNew.claims.valueRequired')"
             />
           </div>
 
           <div class="col-start-2 row-start-1 flex items-start gap-2 sm:col-start-3">
             <CommonButton
-              :variant="lockToggle(row).variant"
-              :icon="lockToggle(row).icon"
-              :label="lockToggle(row).label"
+              :variant="toggle.variant"
+              :icon="toggle.icon"
+              :label="toggle.label"
               :aria-pressed="row.locked"
               @click="update(index, { locked: !row.locked })"
             >
-              {{ lockToggle(row).label }}
-              <span class="sr-only">{{ lockToggle(row).hint }}</span>
+              {{ toggle.label }}
+              <span class="sr-only">{{ toggle.hint }}</span>
             </CommonButton>
             <CommonButton
               variant="secondary"

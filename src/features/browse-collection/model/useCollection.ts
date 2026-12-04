@@ -18,6 +18,7 @@ import {
 } from '@/shared/api'
 import { collectionQueryParams, collectionSortKeys } from './CollectionCriteria'
 import {
+  collectionReturnCreating,
   collectionReturnWithin,
   keepCollectionReturn,
   takeCollectionReturn
@@ -372,7 +373,8 @@ export function useCollection<T, R extends CollectionPageResource>(
   // screen under it, is a place they come back from.
   //
   // A criterion still waiting is dropped with the screen, and the list is not kept: its rows were
-  // read under what the operator had typed before.
+  // read under what the operator had typed before. Nor is it kept for its creation flow, which
+  // adds a record the rows already read lack.
   onUnmounted(() => {
     const pending = criteriaTimeout !== undefined
     clearTimeout(criteriaTimeout)
@@ -386,6 +388,7 @@ export function useCollection<T, R extends CollectionPageResource>(
       loading.value ||
       error.value ||
       to === listPath ||
+      collectionReturnCreating(to, listPath) ||
       !collectionReturnWithin(to, listPath)
     ) {
       return

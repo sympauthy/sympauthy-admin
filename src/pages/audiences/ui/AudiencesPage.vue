@@ -3,13 +3,12 @@ import { onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   AudienceApi,
-  audienceRegistrationModeKey,
-  audienceRegistrationModeColor,
   type AudienceListResource,
-  type AudienceResource
+  type AudienceResource,
+  AudienceRegistrationModeTag
 } from '@/entities/audience'
 import { CollectionPage, useCollection } from '@/features/browse-collection'
-import { SaTableCell, SaTableHeader, SaTag } from '@sympauthy/design'
+import { SaTableCell, SaTableHeader } from '@sympauthy/design'
 import { DocHelpTooltip } from '@/shared/ui'
 
 const { t } = useI18n()
@@ -61,9 +60,7 @@ onMounted(async () => {
           {{ audience.audience_id }}
         </SaTableCell>
         <SaTableCell :label="t('terms.audience.registrationMode.label')" fit hidden-below="sm">
-          <SaTag :color="audienceRegistrationModeColor(audience)">
-            {{ t(audienceRegistrationModeKey(audience)) }}
-          </SaTag>
+          <AudienceRegistrationModeTag :audience="audience" />
         </SaTableCell>
         <SaTableCell :label="t('pages.audiences.clientsCount')" fit hidden-below="sm">
           {{ audience.clients_count }}

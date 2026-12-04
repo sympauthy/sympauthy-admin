@@ -670,6 +670,7 @@
         "date": "Expiry date",
         "dateHint": "The invitation expires at the end of this day.",
         "dateRequired": "Choose the day the invitation expires.",
+        "dateTooEarly": "Choose a day after today.",
         "expiresOn": "Expires on {at}",
         "summaryIn": "Expires in {count} day | Expires in {count} days",
         "summaryOn": "Expires on {date}"

@@ -1,7 +1,7 @@
 import { claimIsComputed, type ClaimResource } from '@/entities/claim'
 import type { CreateInvitationInput } from '@/entities/invitation'
 import { translateMessage } from '@/shared/i18n'
-import { displayTimeZone, endOfDay, toApiDateTime } from '@/shared/lib'
+import { dayAfter, dayIn, displayTimeZone, endOfDay, toApiDateTime } from '@/shared/lib'
 
 /** A claim the invitation pre-assigns, as the claims step holds it. */
 export interface InvitationDraftClaim {
@@ -9,6 +9,14 @@ export interface InvitationDraftClaim {
   /** Written as the API takes every claim value of an invitation: a boolean as `true` or `false`. */
   value: string
   locked: boolean
+}
+
+/**
+ * Whether the claim holds a value to pre-assign. One of spaces alone is none: the server refuses to
+ * lock it, and a person would be handed nothing to start from.
+ */
+export function invitationDraftClaimHasValue(claim: InvitationDraftClaim): boolean {
+  return claim.value.trim() !== ''
 }
 
 /**
@@ -41,16 +49,37 @@ export function emptyInvitationDraft(): InvitationDraft {
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 
+// A date input writes the day it holds this way, and a year past four digits as more of them, which
+// no date the server keeps an invitation to reaches.
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+
+/**
+ * The first day an invitation can be chosen to expire at the end of: the one after today, in the
+ * zone the panel writes dates in, which is the zone the operator reads the day in.
+ */
+export function invitationEarliestExpiryDay(): string {
+  return dayAfter(dayIn(new Date(), displayTimeZone()))
+}
+
+/**
+ * Whether the day chosen is one an invitation can expire on: written as a day, and no earlier than
+ * [invitationEarliestExpiryDay]. A field's `min` keeps a picker from offering an earlier one, but
+ * not a person from typing it.
+ */
+export function invitationExpiryDayIsValid(day: string): boolean {
+  return DAY_PATTERN.test(day) && day >= invitationEarliestExpiryDay()
+}
+
 /**
  * When an invitation created at [now] expires: that many days after it for a preset, or the end of
  * the day chosen in the zone the panel writes dates in, which is the zone the operator read the day
- * in. Null while no day is chosen.
+ * in. Null while no day is chosen, or while what is typed is not one.
  */
 export function invitationDraftExpiresAt(draft: InvitationDraft, now: Date): Date | null {
   if (draft.expiry !== 'date') {
     return new Date(now.getTime() + Number(draft.expiry) * DAY_IN_MS)
   }
-  return draft.expiryDate ? endOfDay(draft.expiryDate, displayTimeZone()) : null
+  return DAY_PATTERN.test(draft.expiryDate) ? endOfDay(draft.expiryDate, displayTimeZone()) : null
 }
 
 /** The claims the draft pre-assigns that it also locks. */

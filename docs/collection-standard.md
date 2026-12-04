@@ -181,6 +181,10 @@ again.
 refreshes the list. The list is not kept where it was left while a search or a filter was still
 waiting to be asked, since its rows were read under what came before.
 
+**A list is not kept once the operator reaches its [creation
+flow](page-layout-standard.md#creation-flows),** from the list or from one of its rows. The flow
+adds a record the rows already read lack, so the list is read again when the operator comes back.
+
 **Coming back is reaching the list's path from under it, by whatever link.** The sidebar's entry for
 the list, followed from one of its rows, hands it back as the back link does; reached from anywhere
 else, the list starts over.

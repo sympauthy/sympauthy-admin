@@ -24,8 +24,10 @@ import {
   emptyInvitationDraft,
   invitationCanPreAssign,
   invitationClaimsSummary,
+  invitationDraftClaimHasValue,
   invitationDraftExpiresAt,
   invitationDraftLockedClaims,
+  invitationExpiryDayIsValid,
   type InvitationDraft
 } from '../model/InvitationDraft'
 import InvitationAudienceStep from './InvitationAudienceStep.vue'
@@ -66,7 +68,11 @@ const audience = computed(() =>
 )
 
 /** Whether Continue was pressed on the step on screen while it was not answered. */
-const invalid = ref(false)
+const attempted = ref(false)
+
+// What is marked is what is still unanswered, so a mark goes as soon as the operator answers it
+// rather than waiting for the next Continue.
+const invalid = computed(() => attempted.value && !answered())
 
 // The expiry a preset gives is reckoned from the moment the step showing it is shown, and the one
 // the server is asked for from the moment the request is sent.
@@ -190,7 +196,7 @@ async function loadOfferedClaims(audienceId: string) {
 
 function goTo(next: Step) {
   step.value = next
-  invalid.value = false
+  attempted.value = false
   shownAt.value = new Date()
   // The refusal is the review's, and goes once the operator leaves it to answer it.
   if (next !== 'review') {
@@ -208,9 +214,9 @@ function answered(): boolean {
     case 'audience':
       return offeredAudiences.value.some(({ audience_id }) => audience_id === audienceId)
     case 'claims':
-      return claims.every(({ value }) => value !== '')
+      return claims.every(invitationDraftClaimHasValue)
     case 'details':
-      return expiry !== 'date' || expiryDate !== ''
+      return expiry !== 'date' || invitationExpiryDayIsValid(expiryDate)
     default:
       return true
   }
@@ -218,7 +224,7 @@ function answered(): boolean {
 
 function onContinue() {
   if (!answered()) {
-    invalid.value = true
+    attempted.value = true
     return
   }
   goTo(STEPS[stepIndex.value + 1])
@@ -271,9 +277,15 @@ onMounted(loadAudiences)
 </script>
 
 <template>
-  <!-- Cancel goes once the invitation exists: there is nothing left to discard. -->
+  <!-- Cancel goes once the invitation exists: there is nothing left to discard. While the creation
+       is in flight, everything that leaves the review waits for it, or its code could be lost. -->
   <SaPageActions v-if="!created">
-    <CommonButton variant="secondary" :label="t('common.cancel')" @click="onCancel" />
+    <CommonButton
+      variant="secondary"
+      :label="t('common.cancel')"
+      :disabled="submitting"
+      @click="onCancel"
+    />
   </SaPageActions>
 
   <!-- Loading state -->
@@ -291,7 +303,7 @@ onMounted(loadAudiences)
       class="max-sm:-mx-4 max-sm:-mt-4 sm:max-w-sidebar sm:flex-1"
       :steps="steps"
       :current="stepIndex"
-      :locked="created !== null"
+      :locked="created !== null || submitting"
       @select="onSelectStep"
     />
 
@@ -324,6 +336,7 @@ onMounted(loadAudiences)
         :audience="audience"
         :expires-at="expiresAt"
         :error="createError"
+        :disabled="submitting"
         @edit="goTo"
       />
       <InvitationCodeStep v-else-if="created" :invitation="created" />

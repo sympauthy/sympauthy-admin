@@ -47,18 +47,6 @@ export function audienceRegistrationMode(audience: AudienceResource): AudienceRe
   return 'closed'
 }
 
-export function audienceRegistrationModeKey(audience: AudienceResource): string {
-  return `terms.audience.registrationMode.values.${audienceRegistrationMode(audience)}`
-}
-
-export function audienceRegistrationModeColor(
-  audience: AudienceResource
-): 'green' | 'yellow' | 'red' {
-  if (audience.sign_up_enabled) return 'green'
-  if (audience.invitation_enabled) return 'yellow'
-  return 'red'
-}
-
 /**
  * Whether an invitation to the audience can ever be used: a closed one lets nobody sign up, with an
  * invitation or without.

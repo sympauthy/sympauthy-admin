@@ -44,7 +44,8 @@ const error = ref<string | null>(null)
 const notFound = ref(false)
 
 // The configuration the record is drawn with: the audience's registration mode, and which claim is
-// an identifier and how its value reads. The record reads without it, and says what is missing.
+// an identifier and how its value reads. The record reads without it, and says what is missing, so
+// it is read once beside the record rather than before it, and not again when the record is.
 const audiences = ref<AudienceResource[]>([])
 const claims = ref(new Map<string, ClaimResource>())
 const configurationError = ref(false)
@@ -110,7 +111,7 @@ async function load(id: string) {
   error.value = null
   notFound.value = false
 
-  const [response] = await Promise.all([api.getInvitation(id), loadConfiguration()])
+  const response = await api.getInvitation(id)
 
   // Only the read for the invitation the URL names now is painted, or the page would show one
   // invitation under another's path.
@@ -132,7 +133,10 @@ async function load(id: string) {
 
 watch(invitationId, load)
 
-onMounted(() => load(invitationId.value))
+onMounted(() => {
+  void loadConfiguration()
+  load(invitationId.value)
+})
 </script>
 
 <template>

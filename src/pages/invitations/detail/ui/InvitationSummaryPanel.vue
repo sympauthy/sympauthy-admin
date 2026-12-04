@@ -2,11 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { SaEmptyValue, SaSummaryCard, SaSummaryField, SaTag } from '@sympauthy/design'
-import {
-  audienceRegistrationModeColor,
-  audienceRegistrationModeKey,
-  type AudienceResource
-} from '@/entities/audience'
+import { type AudienceResource, AudienceRegistrationModeTag } from '@/entities/audience'
 import {
   invitationActorIsClient,
   invitationActorKindLabel,
@@ -93,9 +89,7 @@ const expiryLabel = computed(() =>
       </template>
       <span class="flex flex-wrap items-center gap-2">
         <span class="font-mono wrap-anywhere">{{ invitation.audience_id }}</span>
-        <SaTag v-if="audience" :color="audienceRegistrationModeColor(audience)">
-          {{ t(audienceRegistrationModeKey(audience)) }}
-        </SaTag>
+        <AudienceRegistrationModeTag v-if="audience" :audience="audience" />
       </span>
     </SaSummaryField>
     <SaSummaryField :label="t('pages.invitationDetail.note')">

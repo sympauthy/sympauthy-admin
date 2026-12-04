@@ -2,8 +2,12 @@
 import { computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { SaField, SaInput, SaRadioGroup } from '@sympauthy/design'
-import { dayAfter, dayIn, displayTimeZone, formatDateTime } from '@/shared/lib'
-import { INVITATION_EXPIRY_PRESETS, type InvitationExpiry } from '../model/InvitationDraft'
+import { formatDateTime } from '@/shared/lib'
+import {
+  INVITATION_EXPIRY_PRESETS,
+  invitationEarliestExpiryDay,
+  type InvitationExpiry
+} from '../model/InvitationDraft'
 
 /**
  * What the operator and the other administrators read of the invitation, and how long it lasts.
@@ -13,7 +17,7 @@ const props = withDefaults(
   defineProps<{
     /** When the invitation would expire if it were created now, as the API writes a date. */
     expiresAt: string | null
-    /** Marks the date field, once Continue was pressed with none chosen. */
+    /** Marks the date field, once Continue was pressed without a day it can expire on. */
     invalid?: boolean
   }>(),
   {
@@ -37,13 +41,20 @@ const expiryOptions = computed<{ value: InvitationExpiry; label: string }[]>(() 
   { value: 'date', label: t('pages.invitationNew.details.onADate') }
 ])
 
-// The day is read in the zone the panel writes dates in, which is the zone the invitation then
-// expires at the end of the day in; the earliest it offers is the one after today there.
-const earliestDay = computed(() => dayAfter(dayIn(new Date(), displayTimeZone())))
+const earliestDay = computed(() => invitationEarliestExpiryDay())
 
-const dateError = computed(() =>
-  props.invalid ? t('pages.invitationNew.details.dateRequired') : undefined
-)
+// None chosen, or one typed that the picker would not have offered: today, a day gone, or a year
+// past four digits.
+const dateError = computed(() => {
+  if (!props.invalid) {
+    return undefined
+  }
+  return t(
+    expiryDate.value === ''
+      ? 'pages.invitationNew.details.dateRequired'
+      : 'pages.invitationNew.details.dateTooEarly'
+  )
+})
 </script>
 
 <template>

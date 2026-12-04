@@ -1,12 +1,11 @@
 <script lang="ts" setup>
 import { useId } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { SaFieldError, SaTag } from '@sympauthy/design'
+import { SaFieldError } from '@sympauthy/design'
 import {
   audienceRegistrationMode,
-  audienceRegistrationModeColor,
-  audienceRegistrationModeKey,
-  type AudienceResource
+  type AudienceResource,
+  AudienceRegistrationModeTag
 } from '@/entities/audience'
 
 /**
@@ -60,9 +59,7 @@ const errorId = useId()
               <span class="font-mono font-medium wrap-anywhere text-gray-900">
                 {{ audience.audience_id }}
               </span>
-              <SaTag :color="audienceRegistrationModeColor(audience)">
-                {{ t(audienceRegistrationModeKey(audience)) }}
-              </SaTag>
+              <AudienceRegistrationModeTag :audience="audience" />
             </span>
             <span class="text-gray-600">
               {{ t(`pages.invitationNew.audience.modes.${audienceRegistrationMode(audience)}`) }}
