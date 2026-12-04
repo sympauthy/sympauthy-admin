@@ -96,12 +96,16 @@ export function currentLocale(): string {
   return available.find((candidate) => candidate.split('-')[0] === language) ?? FALLBACK_LOCALE
 }
 
-export function translateMessage(messageKey: string, values?: NamedValue): string {
+/**
+ * Translates a message from outside a component. A [plural] count picks the form of a message
+ * holding two, as a component's `t` does.
+ */
+export function translateMessage(messageKey: string, values?: NamedValue, plural?: number): string {
   if (!values) {
     values = {}
   }
   const { t } = i18n.global
-  return t(messageKey, values)
+  return plural === undefined ? t(messageKey, values) : t(messageKey, values, plural)
 }
 
 /**

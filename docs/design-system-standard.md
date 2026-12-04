@@ -96,8 +96,11 @@ how it is installed.
 | `SaField` | one labelled field of a form |
 | `SaInput`, `SaSelect`, `SaTextarea` | the control inside it |
 | `SaListbox` | a choice among a list whose length the deployment decides |
+| `SaCombobox` | the same choice, opening on request, where the list would crowd the form |
+| `SaFieldError` | what went wrong with a control no `SaField` holds |
 | `SaTagsInput` | several values, entered one at a time |
 | `SaRadioGroup` | one choice among a few, all of them in sight |
+| `SaStepper` | how far along a [creation flow](page-layout-standard.md#creation-flows) the operator is |
 | `SaDetailSection` | a titled section of a record page |
 | `SaSummaryCard`, `SaSummaryField` | the panel identifying the record above its sections |
 | `SaPageActions` | what the screen lets an operator do, drawn in the bar naming it |
@@ -136,8 +139,10 @@ written.
 
 **A width is never written.** A column is shrink-wrapped or takes what is left, as
 [Table](https://sympauthy.github.io/sympauthy-design/components/table) has it, and everything else
-is sized by its parent. A card is the one thing capped: a form page's at `card-large` and a
-`StandalonePage`'s at `card`, as [the page layout standard](page-layout-standard.md) has them.
+is sized by its parent. A card is the one thing capped: a form page's and a creation step's at
+`card-large` and a `StandalonePage`'s at `card`, as [the page layout
+standard](page-layout-standard.md) has them, and a creation flow's stepper takes the `sidebar` width
+beside its step.
 
 ## Controls
 

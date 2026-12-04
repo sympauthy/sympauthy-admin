@@ -1,8 +1,11 @@
 import type { JSONSchemaType } from 'ajv'
-import { type InvitationResource, invitationResourceSchema } from './InvitationResource'
+import {
+  type InvitationSummaryResource,
+  invitationSummaryResourceSchema
+} from './InvitationSummaryResource'
 
 export type InvitationListResource = {
-  invitations: InvitationResource[]
+  invitations: InvitationSummaryResource[]
   page: number
   size: number
   total: number
@@ -13,7 +16,7 @@ export const invitationListResourceSchema: JSONSchemaType<InvitationListResource
   properties: {
     invitations: {
       type: 'array',
-      items: { ...invitationResourceSchema }
+      items: { ...invitationSummaryResourceSchema }
     },
     page: {
       type: 'number'

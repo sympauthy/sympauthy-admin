@@ -1,7 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useIsPhone } from '@/shared/lib'
 import { AudiencesPage } from '@/pages/audiences'
-import { InvitationsPage } from '@/pages/invitations'
+import { InvitationsPage } from '@/pages/invitations/list'
+import { InvitationNewPage } from '@/pages/invitations/new'
+import { InvitationDetailPage } from '@/pages/invitations/detail'
 import { ClientsPage } from '@/pages/clients/list'
 import { ClientDetailPage } from '@/pages/clients/detail'
 import { ClaimsPage } from '@/pages/claims'
@@ -219,6 +221,29 @@ export function makeRouter() {
           requiresAuth: true,
           requiredScopes: ['admin:invitations:read'],
           breadcrumb: { label: 'nav.invitations' }
+        }
+      },
+      {
+        // A creation in steps, as a page of its own rather than a dialog. It reads the audiences and
+        // the claims it offers under the configuration's scope, beside the one it creates under.
+        path: '/invitations/new',
+        name: 'invitationNew',
+        component: InvitationNewPage,
+        meta: {
+          requiresAuth: true,
+          requiredScopes: ['admin:invitations:write', 'admin:config:read'],
+          breadcrumb: { label: 'pages.invitationNew.title', parent: 'invitations' }
+        }
+      },
+      {
+        // The audience's registration mode and the claims' tags are read from the configuration.
+        path: '/invitations/:invitationId',
+        name: 'invitationDetail',
+        component: InvitationDetailPage,
+        meta: {
+          requiresAuth: true,
+          requiredScopes: ['admin:invitations:read', 'admin:config:read'],
+          breadcrumb: { label: 'pages.invitationDetail.title', parent: 'invitations' }
         }
       },
       {

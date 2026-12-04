@@ -29,7 +29,7 @@ with itself is a standard per subject:
 | `model/` | schema | `…ResourceSchema` | the AJV schema validating that body |
 | `model/` | store | `use…Store` | the state one screen or panel reads |
 | `model/` | helper | a verb or a noun phrase | a rule over a resource |
-| `ui/` | component | `…Page.vue`, `…Panel.vue`, `…Dialog.vue`, `…Tooltip.vue` | what is rendered |
+| `ui/` | component | `…Page.vue`, `…Panel.vue`, `…Step.vue`, `…Dialog.vue`, `…Tooltip.vue` | what is rendered |
 
 **A slice is built from the segments it needs, and no others.** An entity with nothing to render has
 no `ui/`, and a page with no state of its own has no `model/`.

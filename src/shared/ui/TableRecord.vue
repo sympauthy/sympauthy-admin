@@ -21,11 +21,14 @@ defineProps<{
    * detail's size and ink.
    */
   caption?: string
+  /** For a name read character by character, as an invitation's code. */
+  mono?: boolean
 }>()
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col items-start">
+  <!-- The package's record sets no face of its own on the name, which reads the one around it. -->
+  <div class="flex min-w-0 flex-col items-start" :class="{ 'font-mono': mono }">
     <SaTableRecord
       class="whitespace-normal"
       :name="name"

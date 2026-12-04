@@ -35,7 +35,7 @@ const typeCaption = computed(() =>
       <span v-if="typeCaption" class="block text-xs text-gray-500">{{ typeCaption }}</span>
     </SaSummaryField>
     <!-- An audience has no screen, so it stays plain text, cut by the field itself. -->
-    <SaSummaryField mono :label="t('pages.clientDetail.audience')">
+    <SaSummaryField mono :label="t('common.audience')">
       <template #help>
         <DocHelpTooltip term="terms.audience.id" />
       </template>

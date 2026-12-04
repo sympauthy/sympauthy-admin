@@ -48,7 +48,7 @@ onMounted(async () => {
         field="audience_id"
         :filtered="clients.filters.isFiltered('audience_id')"
       >
-        {{ t('pages.clients.audience') }}
+        {{ t('common.audience') }}
         <template #help>
           <DocHelpTooltip term="terms.audience.id" />
         </template>
@@ -68,12 +68,7 @@ onMounted(async () => {
              canvas lists them under the type. The package ends that phone's first line with a break
              that the row's gap falls on both sides of, so each line after it adds that gap again to
              read evenly spaced. -->
-        <SaTableCell
-          :label="t('pages.clients.audience')"
-          fit
-          mono
-          class="max-sm:mt-1 max-sm:basis-full"
-        >
+        <SaTableCell :label="t('common.audience')" fit mono class="max-sm:mt-1 max-sm:basis-full">
           {{ client.audience_id }}
         </SaTableCell>
         <!-- The first URI stands for the rest, which are counted beside it and read in full on the

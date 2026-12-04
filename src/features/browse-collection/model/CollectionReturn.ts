@@ -31,8 +31,18 @@ export function collectionReturnWithin(path: string, listPath: string): boolean 
 }
 
 /**
+ * Whether [path] is the creation flow of the list at [listPath], which a list is never kept for:
+ * the flow adds a record the rows already read lack.
+ */
+export function collectionReturnCreating(path: string, listPath: string): boolean {
+  return path === `${listPath}/new`
+}
+
+/**
  * Keeps what the list at [listPath] held until the operator comes back to it, by whatever link, or
- * goes anywhere that is not under it: the list reached from elsewhere is one they start over on.
+ * goes anywhere that is not under it: the list reached from elsewhere is one they start over on. A
+ * list kept for one of its rows is dropped too once the operator goes on from there to its creation
+ * flow.
  */
 export function keepCollectionReturn(router: Router, listPath: string, held: CollectionReturn) {
   kept.set(listPath, held)
@@ -45,7 +55,7 @@ export function keepCollectionReturn(router: Router, listPath: string, held: Col
       return
     }
     for (const path of kept.keys()) {
-      if (!collectionReturnWithin(to.path, path)) {
+      if (!collectionReturnWithin(to.path, path) || collectionReturnCreating(to.path, path)) {
         kept.delete(path)
       }
     }

@@ -9,7 +9,8 @@ paths:
 # Page layout standard
 
 Two shapes of screen carry everything the panel reads: one collection, and one record with its
-collections under it. A third, one form, is what an operator changes about the panel itself. [The
+collections under it. A third, one form, is what an operator changes about the panel itself, and a
+fourth, a flow in steps, is how they create a record that asks more than one question. [The
 design system standard](design-system-standard.md) owns the components each is built from, and [the
 collection standard](collection-standard.md) what a collection page reads.
 
@@ -258,6 +259,44 @@ before the operator navigates away.
 status line beside its button.** The warning is there from the startup that found it, not only after
 a Save meets it, so the operator knows before choosing anything.
 
+## Creation flows
+
+**A creation asking more than one question is a page at `/<resource>/new`, named `<record>New`,
+never a dialog.** `/invitations/new` is `invitationNew`, in `pages/invitations/new`, and its
+breadcrumb leads back to the collection.
+
+**Its bar holds *Cancel* until the record exists, and nothing once it does.** Cancelling, or leaving
+the page any other way, discards what was entered without asking, as a form page does.
+
+**A `SaStepper` lists the steps: beside the step from `sm:`, and as a strip above it on a phone.**
+From `sm:` it takes the sidebar's width and the step's card is capped at `card-large`; on a phone
+the strip reaches the screen's edges, directly under the bar.
+
+**A done step carries the answer it holds as its summary, and leads back to itself.** The phone's
+strip leads nowhere, so there the operator goes back with *Back* and the review's *Edit*.
+
+**A step asks one question, in one `SaCard` with *Back* on the left of its foot and *Continue* on
+the right.** *Continue* refuses a step left unanswered and marks what is missing, and an optional
+answer is marked *(optional)* as a form's is.
+
+**Reopening a step keeps every later answer.** *Continue* then walks forward one step at a time,
+each showing the answer it kept.
+
+**A review step always comes before the record is created, each line with *Edit* leading back to its
+step.** Nothing is created before it, and a refusal of the creation stays on it, as the server's
+sentence, until the operator leaves it.
+
+**Anything shown only once — a code, a secret — is a last step of its own, after the creation.** The
+stepper is `locked` from then on, and the flow ends on a link to the new record and *Create
+another*, which starts it again empty.
+
+**A confirmation — a revocation, a deletion — stays a `SaConfirmDialog`.** It asks one question
+about a record that exists.
+
+**A step is a `…Step.vue` in the page's slice, and the page holds every answer.** A step binds what
+it asks for with `v-model`, so leaving it unmounts nothing the review needs; the draft, and the
+rules turning it into the request, live in the slice's `model/`.
+
 ## The widths it is for
 
 **Which widths the panel supports, and where it changes, is
@@ -282,7 +321,10 @@ written from the single case that has it states that case rather than a rule. It
 [`SessionDetailPage.vue`](../src/pages/sessions/detail/ui/SessionDetailPage.vue) until a second
 record needs it.
 
-**Dashboards.** Every screen shows one collection or one record.
+**Creations still in a dialog.** Enrolling a factor and linking a provider create a record from a
+dialog over the account, and whether either moves to a creation flow is a later discussion.
+
+**Dashboards.** Every screen shows one collection, one record, one form or one creation.
 
 **Printing and keyboard shortcuts.** Neither is considered.
 

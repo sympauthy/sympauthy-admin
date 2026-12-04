@@ -11,14 +11,20 @@ import {
   invitationListResourceSchema
 } from '../model/InvitationListResource'
 import {
+  type InvitationDetailResource,
+  invitationDetailResourceSchema
+} from '../model/InvitationDetailResource'
+import {
   type CreatedInvitationResource,
   createdInvitationResourceSchema
 } from '../model/CreatedInvitationResource'
 
 export interface CreateInvitationInput {
   audience_id: string
+  /** A date and time in UTC, written without a zone, as the API writes its own. */
   expires_at?: string
   claims?: Record<string, string>
+  locked_claims?: string[]
   note?: string
 }
 
@@ -39,6 +45,15 @@ export class InvitationApi extends AbstractApi {
     return this.get<CollectionCapabilitiesResource>({
       path: '/api/v1/admin/invitations/capabilities',
       schema: collectionCapabilitiesResourceSchema
+    })
+  }
+
+  async getInvitation(
+    invitationId: string
+  ): Promise<SuccessApiResponse<InvitationDetailResource> | ErrorApiResponse> {
+    return this.get<InvitationDetailResource>({
+      path: `/api/v1/admin/invitations/${invitationId}`,
+      schema: invitationDetailResourceSchema
     })
   }
 

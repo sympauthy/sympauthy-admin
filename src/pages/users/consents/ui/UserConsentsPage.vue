@@ -93,7 +93,7 @@ onMounted(async () => {
         field="audience_id"
         :filtered="consents.filters.isFiltered('audience_id')"
       >
-        {{ t('pages.userConsents.audience') }}
+        {{ t('common.audience') }}
       </SaTableHeader>
       <SaTableHeader
         :sorting="consents.sort"
@@ -128,12 +128,7 @@ onMounted(async () => {
              wherever two fit. The package ends that phone's first line with a break that the row's gap
              falls on both sides of, so the name stands twice that gap above the audience; each line
              after it matches, so the four read evenly spaced. -->
-        <SaTableCell
-          :label="t('pages.userConsents.audience')"
-          truncate
-          mono
-          class="max-sm:basis-full"
-        >
+        <SaTableCell :label="t('common.audience')" truncate mono class="max-sm:basis-full">
           {{ consent.audience_id }}
         </SaTableCell>
         <SaTableCell
