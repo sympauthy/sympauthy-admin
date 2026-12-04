@@ -1,5 +1,5 @@
 import type { JSONSchemaType } from 'ajv'
-import { translateMessageOr } from '@/shared/i18n'
+import { translateMessage, translateMessageOr } from '@/shared/i18n'
 
 export type ClaimResource = {
   id: string
@@ -89,4 +89,27 @@ export function claimPublicationPlaceLabel(place: string): string {
  */
 export function claimKindLabel(kind: string): string {
   return translateMessageOr(`terms.claim.kind.values.${kind}`, kind)
+}
+
+/**
+ * Whether the server computes the claim's value and writes it itself, which is what a claim of no
+ * kind is: nothing collects it and nothing can pre-assign it.
+ */
+export function claimIsComputed(claim: Pick<ClaimResource, 'kind'>): boolean {
+  return claim.kind == null
+}
+
+/**
+ * A value held for [claim] as text — what an invitation pre-assigns — as an operator reads it: a
+ * boolean as yes or no, and anything else as it is written. A claim the configuration no longer
+ * declares reads as written too.
+ */
+export function claimValueLabel(
+  claim: Pick<ClaimResource, 'type'> | undefined,
+  value: string
+): string {
+  if (claim?.type === 'boolean' && (value === 'true' || value === 'false')) {
+    return translateMessage(value === 'true' ? 'common.yes' : 'common.no')
+  }
+  return value
 }

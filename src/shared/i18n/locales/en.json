@@ -136,6 +136,42 @@
         }
       }
     },
+    "invitation": {
+      "code": {
+        "help": "An invitation is a single-use code somebody signs up with — how a person registers where the audience lets nobody sign up on their own, and a way to pre-fill claims of their account where it does. Only its first 8 characters are kept, to tell invitations apart: the whole code is shown once, when the invitation is created, and never again. See {link} for details.",
+        "helpLinkText": "invitations documentation",
+        "helpLinkUrl": "https://sympauthy.github.io/functional/invitation.html"
+      },
+      "status": {
+        "help": "Where the invitation stands: whether somebody can still sign up with it, and why nobody can once they cannot. See {link} for details.",
+        "helpLinkText": "invitations documentation",
+        "helpLinkUrl": "https://sympauthy.github.io/functional/invitation.html",
+        "values": {
+          "pending": "pending",
+          "consumed": "consumed",
+          "revoked": "revoked",
+          "expired": "expired"
+        },
+        "valuesHelp": {
+          "pending": "Not used yet. One person can still sign up with its code, until it expires.",
+          "consumed": "Somebody signed up with it. An invitation is used once, so nobody else can.",
+          "revoked": "An administrator, a client or this server at startup cancelled it before anybody used it.",
+          "expired": "Its expiry passed before anybody used it."
+        }
+      },
+      "actor": {
+        "server": "SympAuthy",
+        "values": {
+          "admin": "Administrator",
+          "client": "Client",
+          "bootstrap": "Bootstrap, at startup"
+        }
+      },
+      "claimLock": {
+        "locked": "Locked",
+        "editable": "Editable"
+      }
+    },
     "interactiveFlowPurpose": {
       "help": "What the flow was started to settle — signing in for an application, enrolling a second factor, confirming an action. A session carries the purpose it began with, and the server may give it more while it runs.",
       "values": {
@@ -343,6 +379,12 @@
     "title": "Revoke this grant?",
     "description": "Every token issued under this grant stops working at once, and so does every grant a client obtained by exchanging one of them. The client will need a new authorization. This cannot be undone.",
     "confirm": "Revoke grant"
+  },
+  "revokeInvitationDialog": {
+    "action": "Revoke invitation…",
+    "title": "Revoke this invitation?",
+    "description": "Nobody will be able to sign up with code {code} any more. This cannot be undone.",
+    "confirm": "Revoke invitation"
   },
   "pages": {
     "noAccess": {
@@ -553,48 +595,168 @@
     },
     "invitations": {
       "title": "Invitations",
-      "status": {
-        "label": "Status",
-        "help": "Where the invitation stands. A pending one is still usable; a consumed one was signed up with and cannot be used twice; a revoked one an operator cancelled; an expired one ran out of time before anybody used it."
-      },
-      "tokenPrefix": {
-        "label": "Token prefix",
-        "help": "An invitation is a single-use token somebody signs up with — how a person registers where the audience lets nobody sign up on their own, and a way to assign claims to the account up front where it does. This is the start of that token, which is all this server keeps of it: the whole of it is answered once, when the invitation is created, and never again. See {link} for details.",
-        "helpLinkText": "invitations documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/invitation.html"
-      },
+      "code": "Code",
+      "status": "Status",
       "audience": "Audience",
       "note": "Note",
-      "createdAt": "Created at",
-      "expiresAt": "Expires at",
+      "expiresAt": "Expires",
       "actions": "Actions",
-      "pending": "pending",
-      "consumed": "consumed",
-      "revoked": "revoked",
-      "expired": "expired",
       "empty": "No invitations found.",
       "create": "Create invitation",
       "revoke": "Revoke…",
-      "revokeTitle": "Revoke this invitation?",
-      "revokeConfirm": "Revoke invitation",
-      "revokeDescription": "This invitation will no longer be usable. This action cannot be undone.",
-      "createTitle": "Create invitation",
-      "selectAudience": "Select an audience...",
-      "expiresAtLabel": "Expires at",
-      "noteLabel": "Note",
-      "claims": {
-        "label": "Claims (JSON)",
-        "help": "Claims written onto the account the moment somebody registers with this invitation, as a JSON object of claim ids and values. Only a claim of this deployment's own is accepted: a standard one such as email or name has to come from the person themselves. A granting rule reading such a claim is how an invitation comes to grant scopes. See {link} for details.",
-        "helpLinkText": "claims pre-assignment documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/invitation.html#claims-pre-assignment"
+      "search": "Search by code prefix or note"
+    },
+    "invitationNew": {
+      "title": "New invitation",
+      "steps": {
+        "audience": "Audience",
+        "claims": "Claims",
+        "details": "Details",
+        "review": "Review",
+        "code": "Share the code",
+        "created": "Created"
       },
-      "claimsPlaceholder": "{'{'} \"role\": \"admin\" {'}'}",
-      "invalidJson": "Claims must be a valid JSON object.",
-      "audienceRequired": "Please select an audience.",
-      "tokenWarning": "Copy this token now. It will not be shown again.",
-      "invitationCreated": "Invitation created",
-      "done": "Done",
-      "search": "Search by token prefix or note"
+      "back": "Back",
+      "continue": "Continue",
+      "create": "Create invitation",
+      "createAnother": "Create another",
+      "view": "View invitation",
+      "reviewAhead": "You can review everything before it's created.",
+      "audience": {
+        "title": "Choose the audience",
+        "description": "The person can only sign up to this audience. An invitation is what lets somebody into an audience whose registration is invitation-only.",
+        "legend": "Audience",
+        "required": "Choose the audience the person signs up to.",
+        "none": "No audience takes an invitation: every one this server declares is closed, so nobody could sign up with one.",
+        "modes": {
+          "invitationOnly": "Registration is by invitation only.",
+          "openInvitations": "Registration is open, and an invitation can pre-fill what somebody signs up with.",
+          "open": "Registration is open: anybody can sign up here without an invitation."
+        }
+      },
+      "claims": {
+        "title": "Pre-fill claims",
+        "description": "The person starts their sign-up with these values. Lock a claim so they can't change it. Claims you don't add here are collected as usual.",
+        "claim": "Claim",
+        "value": "Value",
+        "atSignUp": "At sign-up",
+        "choose": "Choose a value",
+        "valueRequired": "Give a value, or remove the claim.",
+        "lockedHint": ", {claim} cannot be changed at sign-up; press to make it editable",
+        "editableHint": ", {claim} can be changed at sign-up; press to lock it",
+        "remove": "Remove {claim}",
+        "empty": "No claims pre-filled. The person fills in everything at sign-up.",
+        "loading": "Reading the claims this audience accepts…",
+        "add": "Add claim",
+        "addPlaceholder": "Choose a claim to pre-fill",
+        "addSearch": "Search claims",
+        "nothingToAdd": "Every claim this audience accepts is already added.",
+        "legend": "{locked}: shown at sign-up but can't be changed. {editable}: a starting value the person can correct."
+      },
+      "claimsSummary": {
+        "none": "None",
+        "claims": "{count} claim | {count} claims",
+        "locked": "{claims}, {locked} locked"
+      },
+      "details": {
+        "title": "Add details",
+        "description": "Both are for you and the other administrators. The person you invite never sees them.",
+        "note": "Note",
+        "noteHint": "Shown in the invitations list, to tell invitations apart.",
+        "notePlaceholder": "Who the invitation is for",
+        "expiresAfter": "Expires after",
+        "days": "{count} day | {count} days",
+        "onADate": "On a date",
+        "date": "Expiry date",
+        "dateHint": "The invitation expires at the end of this day.",
+        "dateRequired": "Choose the day the invitation expires.",
+        "expiresOn": "Expires on {at}",
+        "summaryIn": "Expires in {count} day | Expires in {count} days",
+        "summaryOn": "Expires on {date}"
+      },
+      "review": {
+        "title": "Review and create",
+        "description": "Nothing is created until you confirm.",
+        "audience": "Audience",
+        "claims": "Claims",
+        "note": "Note",
+        "expires": "Expires",
+        "edit": "Edit",
+        "editAudience": "Edit audience",
+        "editClaims": "Edit claims",
+        "editNote": "Edit note",
+        "editExpiry": "Edit expiry",
+        "noClaims": "None. Everything is collected at sign-up.",
+        "inDays": "· in {count} day | · in {count} days",
+        "codeShownOnce": "The full code is shown once, on the next step. SympAuthy keeps only its first 8 characters, so it can't be shown again later."
+      },
+      "code": {
+        "title": "Invitation created",
+        "description": "Copy the code and send it to the person you are inviting. They enter it when they sign up to {audience}.",
+        "label": "Invitation code",
+        "copy": "Copy code",
+        "copied": "Copied",
+        "copyFailed": "The browser did not let the code be copied. Select it and copy it yourself.",
+        "shownOnce": "This is the only time the full code is shown. The highlighted first 8 characters are what you'll see in the list. If the code is lost, revoke the invitation and create a new one."
+      }
+    },
+    "invitationDetail": {
+      "title": "Invitation",
+      "about": "About invitations",
+      "notFound": "No invitation has this identifier.",
+      "configurationFailed": "The configuration could not be read, so the audience's registration mode and which claims are identifiers are missing. The invitation below is complete.",
+      "code": "Code",
+      "codePrefix": "First 8 characters only",
+      "status": "Status",
+      "audience": "Audience",
+      "note": "Note",
+      "createdBy": "Created by",
+      "createdAt": "Created at",
+      "expiresAt": "Expires at",
+      "expiredAt": "Expired at",
+      "expiresInDays": "In {count} day | In {count} days",
+      "expiresInHours": "In {count} hour | In {count} hours",
+      "expiresWithinAnHour": "In less than an hour",
+      "expiryNoLongerApplies": "No longer applies",
+      "userGone": "An account this server no longer holds",
+      "signUp": {
+        "title": "Sign-up",
+        "pending": "Not used yet",
+        "pendingDetail": "One person can sign up to {audience} with this code until {at}. Their account will show here once they do.",
+        "codeLost": "The full code can't be shown again. If the person lost it, revoke this invitation and {link}.",
+        "createNew": "create a new one",
+        "user": "Signed up as",
+        "at": "Signed up at",
+        "expired": "Expired unused",
+        "expiredDetail": "Nobody signed up with this invitation before {at}. Create a new one if the person still needs access.",
+        "revoked": "Revoked before use",
+        "revokedDetail": "{actor} revoked this invitation on {at}. Nobody can sign up with its code.",
+        "replacedDetail": "{server} revoked it at startup on {at}, replacing it with {key}.",
+        "revokedUnknown": "It was revoked before anybody signed up with it. Nobody can sign up with its code."
+      },
+      "claims": {
+        "title": "Pre-filled claims",
+        "applied": "Applied when the account was created.",
+        "lockedHelp": "A locked claim can't be changed at sign-up.",
+        "value": "Value",
+        "atSignUp": "At sign-up",
+        "none": "No claims are pre-filled. Everything is collected at sign-up.",
+        "noneUsed": "No claims were pre-filled. Everything was collected at sign-up."
+      },
+      "timeline": {
+        "title": "Timeline",
+        "created": "Created",
+        "consumed": "Used to sign up",
+        "revoked": "Revoked",
+        "expired": "Expired",
+        "expires": "Expires",
+        "by": "By {actor}",
+        "byServerAtStartup": "By SympAuthy at startup",
+        "replacedBy": "Replaced at startup by {key}",
+        "joined": "{user} joined {audience}",
+        "neverUsed": "Never used",
+        "unlessUsed": "If nobody uses it before"
+      }
     },
     "claims": {
       "title": "Claims",

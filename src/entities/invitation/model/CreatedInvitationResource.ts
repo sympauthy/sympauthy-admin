@@ -5,10 +5,11 @@ export type CreatedInvitationResource = {
   token: string
   audience_id: string
   status: string
-  claims?: Record<string, string | null> | null
+  claims?: Record<string, string> | null
+  locked_claims?: string[] | null
   note?: string | null
   created_at: string
-  expires_at?: string | null
+  expires_at: string
 }
 
 export const createdInvitationResourceSchema: JSONSchemaType<CreatedInvitationResource> = {
@@ -29,10 +30,14 @@ export const createdInvitationResourceSchema: JSONSchemaType<CreatedInvitationRe
     claims: {
       type: 'object',
       additionalProperties: {
-        type: 'string',
-        nullable: true
+        type: 'string'
       },
       required: [],
+      nullable: true
+    },
+    locked_claims: {
+      type: 'array',
+      items: { type: 'string' },
       nullable: true
     },
     note: {
@@ -43,10 +48,20 @@ export const createdInvitationResourceSchema: JSONSchemaType<CreatedInvitationRe
       type: 'string'
     },
     expires_at: {
-      type: 'string',
-      nullable: true
+      type: 'string'
     }
   },
-  required: ['invitation_id', 'token', 'audience_id', 'status', 'created_at'],
+  required: ['invitation_id', 'token', 'audience_id', 'status', 'created_at', 'expires_at'],
   additionalProperties: true
+}
+
+/**
+ * The first characters of the invitation's code: those the server keeps, and names the invitation by
+ * as the `token_prefix` of every other response. This one carries the whole code and not the prefix,
+ * which is its first eight characters.
+ */
+export function createdInvitationTokenPrefix(
+  invitation: Pick<CreatedInvitationResource, 'token'>
+): string {
+  return invitation.token.slice(0, 8)
 }

@@ -40,10 +40,10 @@ reserves the segment names, so nothing inside a segment is called `ui/` or `mode
 `shared/api`, `shared/auth`, `shared/i18n`, `shared/lib` and `shared/ui`.
 
 The slices that exist are the folders under each layer. The entities are the nouns read by more than
-one slice — `user`, `client`, `claim`, `audience`, `session`, `grant`, `preference`; `features/`
-holds the actions reused by more than one page — `browse-collection`, `logout-user`; and `pages/`
-holds one slice per route in [the router](../src/app/router/index.ts), some of them owning the
-client and the resources only that route reads. A resource with a record groups its routes in a
+one slice — `user`, `client`, `claim`, `audience`, `session`, `grant`, `invitation`, `preference`;
+`features/` holds the actions reused by more than one page — `browse-collection`, `logout-user`; and
+`pages/` holds one slice per route in [the router](../src/app/router/index.ts), some of them owning
+the client and the resources only that route reads. A resource with a record groups its routes in a
 folder of no slice's own — `pages/users/` holds `list`, `detail` and a slice per tab — which [the
 page layout standard](page-layout-standard.md#a-route-per-screen) names.
 
@@ -64,9 +64,10 @@ publishes only its route component; its panels and dialogs stay internal.
 
 Slices on the same layer may not import each other. The exception is an entity that genuinely nests
 another, handled through FSD's `@x` notation: an interactive flow session and a grant each embed the
-user and the client they were opened for, so `entities/user/@x/` and `entities/client/@x/` each hold
-a `session.ts` and a `grant.ts` publishing exactly what each of those slices may use, and nothing
-else reaches across.
+user and the client they were opened for, and an invitation the user who signed up with it and the
+administrator who created or revoked it. So `entities/user/@x/` holds a `session.ts`, a `grant.ts`
+and an `invitation.ts`, and `entities/client/@x/` the first two, each publishing exactly what that
+slice may use, and nothing else reaches across.
 
 ## Where a new file goes
 

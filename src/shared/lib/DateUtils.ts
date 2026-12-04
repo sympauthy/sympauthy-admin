@@ -169,3 +169,64 @@ export function compareApiDates(a: string, b: string): number {
 export function isoDateTime(dateStr: string): string {
   return parseApiDate(dateStr).toISOString()
 }
+
+/**
+ * A moment as the API reads a date and time it is sent: in UTC, without a zone designator, to the
+ * second. The API refuses one carrying a zone.
+ */
+export function toApiDateTime(date: Date): string {
+  return date.toISOString().slice(0, 19)
+}
+
+/** How long from now until a date the API sent, in milliseconds: negative once it has passed. */
+export function millisecondsUntil(dateStr: string): number {
+  return parseApiDate(dateStr).getTime() - Date.now()
+}
+
+/** The zone the panel writes dates in: the one the operator chose, or the device's. */
+export function displayTimeZone(): string {
+  return display.value.timeZone ?? browserTimeZone()
+}
+
+/** The day [date] falls on in [timeZone], written `YYYY-MM-DD`, as a date input reads and writes it. */
+export function dayIn(date: Date, timeZone: string): string {
+  return formatIso(date, 'date', timeZone)
+}
+
+/** The day after [day], both written `YYYY-MM-DD`. */
+export function dayAfter(day: string): string {
+  const [year, month, date] = day.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, date + 1)).toISOString().slice(0, 10)
+}
+
+/** How far ahead of UTC the clock of [timeZone] is at [date], in milliseconds. */
+function zoneOffset(date: Date, timeZone: string): number {
+  const values: Partial<Record<Intl.DateTimeFormatPartTypes, number>> = {}
+  const parts = new Intl.DateTimeFormat('en-US', {
+    ...ISO_PARTS.dateTime,
+    second: '2-digit',
+    timeZone
+  }).formatToParts(date)
+  for (const part of parts) {
+    values[part.type] = Number(part.value)
+  }
+  const wall = Date.UTC(
+    values.year ?? 0,
+    (values.month ?? 1) - 1,
+    values.day ?? 1,
+    values.hour ?? 0,
+    values.minute ?? 0,
+    values.second ?? 0
+  )
+  return wall - (date.getTime() - date.getMilliseconds())
+}
+
+/** The last second of [day], written `YYYY-MM-DD`, on the clocks of [timeZone]. */
+export function endOfDay(day: string, timeZone: string): Date {
+  const [year, month, date] = day.split('-').map(Number)
+  const wall = Date.UTC(year, month - 1, date, 23, 59, 59)
+  // The offset is read again at the moment the first reading gives, so that a day whose clocks
+  // change — the end of summer time — ends on the offset in force at its end, not at its start.
+  const first = wall - zoneOffset(new Date(wall), timeZone)
+  return new Date(wall - zoneOffset(new Date(first), timeZone))
+}
