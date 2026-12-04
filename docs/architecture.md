@@ -41,11 +41,12 @@ reserves the segment names, so nothing inside a segment is called `ui/` or `mode
 
 The slices that exist are the folders under each layer. The entities are the nouns read by more than
 one slice — `user`, `client`, `claim`, `audience`, `session`, `grant`, `invitation`, `preference`;
-`features/` holds the actions reused by more than one page — `browse-collection`, `logout-user`; and
-`pages/` holds one slice per route in [the router](../src/app/router/index.ts), some of them owning
-the client and the resources only that route reads. A resource with a record groups its routes in a
-folder of no slice's own — `pages/users/` holds `list`, `detail` and a slice per tab — which [the
-page layout standard](page-layout-standard.md#a-route-per-screen) names.
+`features/` holds the actions reused by more than one page — `browse-collection`, `logout-user`,
+`revoke-grant`, `revoke-invitation`; and `pages/` holds one slice per route in [the
+router](../src/app/router/index.ts), some of them owning the client and the resources only that
+route reads. A resource with a record groups its routes in a folder of no slice's own —
+`pages/users/` holds `list`, `detail` and a slice per tab — which [the page layout
+standard](page-layout-standard.md#a-route-per-screen) names.
 
 ## The public API of a slice
 

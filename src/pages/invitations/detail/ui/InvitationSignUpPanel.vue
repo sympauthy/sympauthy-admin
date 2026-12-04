@@ -10,7 +10,14 @@ import {
   SaEmptyValue
 } from '@sympauthy/design'
 import { userIdentifierLabel } from '@/entities/user'
-import { invitationActorIsBootstrap, type InvitationDetailResource } from '@/entities/invitation'
+import {
+  invitationActorIsBootstrap,
+  invitationIsConsumed,
+  invitationIsExpired,
+  invitationIsPending,
+  invitationIsRevoked,
+  type InvitationDetailResource
+} from '@/entities/invitation'
 import { RecordLink, RouteLink } from '@/shared/ui'
 import { formatDateTime } from '@/shared/lib'
 import InvitationActorLink from './InvitationActorLink.vue'
@@ -26,7 +33,7 @@ const { t } = useI18n()
 
 /** Closed unused: past its expiry, or revoked before anybody signed up with it. */
 const closed = computed(
-  () => props.invitation.status === 'expired' || props.invitation.status === 'revoked'
+  () => invitationIsExpired(props.invitation) || invitationIsRevoked(props.invitation)
 )
 
 const revokedAt = computed(() =>
@@ -35,7 +42,7 @@ const revokedAt = computed(() =>
 
 // Red for what an operator stopped, as the status tag is, and grey for what ran out on its own.
 const markClasses = computed(() =>
-  props.invitation.status === 'revoked'
+  invitationIsRevoked(props.invitation)
     ? 'bg-tag-red-fill text-tag-red'
     : 'bg-gray-100 text-gray-700'
 )
@@ -49,7 +56,7 @@ const replaced = computed(
 <template>
   <SaDetailSection :title="t('pages.invitationDetail.signUp.title')">
     <!-- Pending -->
-    <SaCard v-if="invitation.status === 'pending'">
+    <SaCard v-if="invitationIsPending(invitation)">
       <div class="space-y-4 text-sm">
         <div class="flex gap-3">
           <span
@@ -91,7 +98,7 @@ const replaced = computed(
     </SaCard>
 
     <!-- Consumed -->
-    <SaDefinitionList v-else-if="invitation.status === 'consumed'">
+    <SaDefinitionList v-else-if="invitationIsConsumed(invitation)">
       <SaDefinitionRow :label="t('pages.invitationDetail.signUp.user')">
         <RecordLink
           v-if="invitation.user"
@@ -120,7 +127,7 @@ const replaced = computed(
           <NoSymbolIcon class="size-5" />
         </span>
         <div class="space-y-1">
-          <template v-if="invitation.status === 'expired'">
+          <template v-if="invitationIsExpired(invitation)">
             <p class="font-medium text-gray-900">
               {{ t('pages.invitationDetail.signUp.expired') }}
             </p>

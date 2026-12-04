@@ -50,18 +50,30 @@ const addable = computed<SaListboxOption[]>(() => {
 })
 
 /**
- * The type of field a claim's value is typed in, where a choice does not fit it better, and the
- * keyboard a phone opens for it. A number is typed as text: a `number` field hands its value back
- * as a number, which reads `007` as 7, and the server takes every value as text.
+ * Why the picker offers nothing, when it does not: the audience accepts no claim an invitation can
+ * pre-fill, or every one it accepts already has a row.
  */
-function field(claim: ClaimResource): { type: string; inputmode?: 'numeric' } {
+const addHint = computed(() => {
+  if (props.offered.length === 0) {
+    return t('pages.invitationNew.claims.nothingOffered')
+  }
+  return addable.value.length === 0 ? t('pages.invitationNew.claims.nothingToAdd') : undefined
+})
+
+/**
+ * The type of field a claim's value is typed in, where a choice does not fit it better. A number is
+ * typed as text: a `number` field hands its value back as a number, which reads `007` as 7, and the
+ * server takes every value as text. A phone opens its full keyboard for it, since the numeric one
+ * has no minus sign and the server takes a negative number.
+ */
+function field(claim: ClaimResource): { type: string } {
   switch (claim.type) {
     case 'date':
       return { type: 'date' }
     case 'email':
       return { type: 'email' }
     case 'number':
-      return { type: 'text', inputmode: 'numeric' }
+      return { type: 'text' }
     case 'phone_number':
       return { type: 'tel' }
     default:
@@ -152,8 +164,8 @@ function onPick(claimId: string) {
         class="hidden gap-3 border-b border-gray-200 px-4 py-2 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
       >
         <span class="sa-field-label">{{ t('pages.invitationNew.claims.claim') }}</span>
-        <span class="sa-field-label">{{ t('pages.invitationNew.claims.value') }}</span>
-        <span class="sa-field-label">{{ t('pages.invitationNew.claims.atSignUp') }}</span>
+        <span class="sa-field-label">{{ t('common.value') }}</span>
+        <span class="sa-field-label">{{ t('terms.invitation.atSignUp') }}</span>
       </div>
 
       <ul v-if="claims.length > 0" :aria-label="t('pages.invitationNew.claims.title')">
@@ -188,7 +200,6 @@ function onPick(claimId: string) {
               v-else
               :id="inputId"
               :type="field.type"
-              :inputmode="field.inputmode"
               :model-value="row.value"
               :invalid="missing"
               :aria-describedby="missing ? errorId : undefined"
@@ -242,7 +253,7 @@ function onPick(claimId: string) {
           v-else
           :label="t('pages.invitationNew.claims.add')"
           :for="addFieldId"
-          :hint="addable.length === 0 ? t('pages.invitationNew.claims.nothingToAdd') : undefined"
+          :hint="addHint"
         >
           <SaCombobox
             :id="addFieldId"

@@ -5,7 +5,10 @@ import { SaCard, SaDetailSection } from '@sympauthy/design'
 import { userIdentifierLabel } from '@/entities/user'
 import {
   invitationActorIsBootstrap,
+  invitationIsConsumed,
+  invitationIsExpired,
   invitationIsPending,
+  invitationIsRevoked,
   type InvitationActorResource,
   type InvitationDetailResource
 } from '@/entities/invitation'
@@ -37,15 +40,15 @@ const events = computed<TimelineEvent[]>(() => {
   const all: TimelineEvent[] = [
     { key: 'created', at: invitation.created_at, actor: invitation.created_by }
   ]
-  if (invitation.status === 'consumed' && invitation.consumed_at) {
+  if (invitationIsConsumed(invitation) && invitation.consumed_at) {
     all.push({ key: 'consumed', at: invitation.consumed_at })
-  } else if (invitation.status === 'revoked' && invitation.revoked_at) {
+  } else if (invitationIsRevoked(invitation) && invitation.revoked_at) {
     all.push({
       key: 'revoked',
       at: invitation.revoked_at,
       actor: invitation.revoked_by ?? undefined
     })
-  } else if (invitation.status === 'expired') {
+  } else if (invitationIsExpired(invitation)) {
     all.push({ key: 'expired', at: invitation.expires_at })
   } else if (invitationIsPending(invitation)) {
     all.push({ key: 'expires', at: invitation.expires_at, ahead: true })

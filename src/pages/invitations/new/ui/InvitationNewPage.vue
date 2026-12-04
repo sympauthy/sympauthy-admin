@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ArrowLeftIcon, ArrowRightIcon, PlusIcon } from '@heroicons/vue/20/solid'
 import {
@@ -12,7 +12,7 @@ import {
   type SaFilterCriterion,
   type SaStep
 } from '@sympauthy/design'
-import { AudienceApi, audienceTakesSignUps, type AudienceResource } from '@/entities/audience'
+import { audienceTakesSignUps, useAudienceStore } from '@/entities/audience'
 import { ClaimApi, type ClaimResource } from '@/entities/claim'
 import { InvitationApi, type CreatedInvitationResource } from '@/entities/invitation'
 import { collectionQueryParams } from '@/features/browse-collection'
@@ -44,7 +44,7 @@ import InvitationCodeStep from './InvitationCodeStep.vue'
 const router = useRouter()
 const { t } = useI18n()
 const api = new InvitationApi()
-const audienceApi = new AudienceApi()
+const audienceStore = useAudienceStore()
 const claimApi = new ClaimApi()
 
 const STEPS = ['audience', 'claims', 'details', 'review', 'code'] as const
@@ -53,10 +53,10 @@ type Step = (typeof STEPS)[number]
 const step = ref<Step>('audience')
 const stepIndex = computed(() => STEPS.indexOf(step.value))
 
-// Every audience there is, since the operator picks one: not the page of them a screen lists.
-const audiences = ref<AudienceResource[]>([])
-const loading = ref(false)
-const loadError = ref<string | null>(null)
+// Every audience there is, since the operator picks one: not the page of them a screen lists. The
+// step waits on them from the start, rather than offering none until they land.
+const audiences = computed(() => audienceStore.allAudiences)
+const loading = ref(true)
 
 /** An invitation to a closed audience could never be used, so the flow does not offer one. */
 const offeredAudiences = computed(() => audiences.value.filter(audienceTakesSignUps))
@@ -106,7 +106,7 @@ const steps = computed<SaStep[]>(() => {
         })
       : t('pages.invitationNew.details.summaryIn', { count: Number(expiry) }, Number(expiry))
   return [
-    { label: t('pages.invitationNew.steps.audience'), summary: audienceId ?? undefined },
+    { label: t('common.audience'), summary: audienceId ?? undefined },
     {
       label: t('pages.invitationNew.steps.claims'),
       summary: invitationClaimsSummary(
@@ -137,19 +137,10 @@ function startDraft() {
 
 async function loadAudiences() {
   loading.value = true
-  loadError.value = null
-
-  const result = await fetchAllPages(
-    (params) => audienceApi.listAudiences(params),
-    (content) => content.audiences
-  )
-  if (result.items) {
-    audiences.value = result.items
+  await audienceStore.fetchAllAudiences()
+  if (!audienceStore.allAudiencesError) {
     startDraft()
-  } else {
-    loadError.value = getErrorMessage(result.error)
   }
-
   loading.value = false
 }
 
@@ -273,12 +264,17 @@ function onCancel() {
   router.push({ name: 'invitations' })
 }
 
+// The page is not left while the creation is in flight, by its own controls or by the sidebar, the
+// breadcrumb or the browser's Back: the server would go on to create an invitation whose code
+// nobody is shown. Closing the tab is not something a page can hold.
+onBeforeRouteLeave(() => !submitting.value)
+
 onMounted(loadAudiences)
 </script>
 
 <template>
   <!-- Cancel goes once the invitation exists: there is nothing left to discard. While the creation
-       is in flight, everything that leaves the review waits for it, or its code could be lost. -->
+       is in flight it waits for it, as every way out of the page does. -->
   <SaPageActions v-if="!created">
     <CommonButton
       variant="secondary"
@@ -292,7 +288,9 @@ onMounted(loadAudiences)
   <SaLoadingState v-if="loading" />
 
   <!-- Error state -->
-  <SaAlert v-else-if="loadError" color="danger">{{ loadError }}</SaAlert>
+  <SaAlert v-else-if="audienceStore.allAudiencesError" color="danger">
+    {{ audienceStore.allAudiencesError }}
+  </SaAlert>
 
   <!-- Content -->
   <div v-else class="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">

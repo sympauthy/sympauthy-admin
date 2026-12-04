@@ -3,7 +3,11 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { SaDetailSection, SaTable, SaTableCell } from '@sympauthy/design'
 import { ClaimTags, claimValueLabel, type ClaimResource } from '@/entities/claim'
-import { InvitationClaimLockTag, type InvitationDetailResource } from '@/entities/invitation'
+import {
+  InvitationClaimLockTag,
+  invitationIsConsumed,
+  type InvitationDetailResource
+} from '@/entities/invitation'
 
 /**
  * The claims the invitation pre-assigns, each with its value and whether the person signing up may
@@ -31,7 +35,7 @@ const rows = computed(() => {
 })
 
 // What the values did once used, and what they will do while the invitation can still be used.
-const consumed = computed(() => props.invitation.status === 'consumed')
+const consumed = computed(() => invitationIsConsumed(props.invitation))
 const caption = computed(() =>
   t(
     consumed.value
@@ -60,10 +64,10 @@ const emptyText = computed(() =>
               <ClaimTags :identifier="row.claim?.identifier" />
             </span>
           </SaTableCell>
-          <SaTableCell :label="t('pages.invitationDetail.claims.value')" label-hidden>
+          <SaTableCell :label="t('common.value')" label-hidden>
             <span class="wrap-anywhere">{{ claimValueLabel(row.claim, row.value) }}</span>
           </SaTableCell>
-          <SaTableCell :label="t('pages.invitationDetail.claims.atSignUp')" label-hidden fit>
+          <SaTableCell :label="t('terms.invitation.atSignUp')" label-hidden fit>
             <InvitationClaimLockTag :locked="row.locked" />
           </SaTableCell>
         </tr>

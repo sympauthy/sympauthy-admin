@@ -199,14 +199,24 @@ export function dayAfter(day: string): string {
   return new Date(Date.UTC(year, month - 1, date + 1)).toISOString().slice(0, 10)
 }
 
+/**
+ * The formatter reading a moment's wall clock in [timeZone] to the second, held in the cache every
+ * other formatter is, under a key no date format uses.
+ */
+function wallClockFormatter(timeZone: string): Intl.DateTimeFormat {
+  const key = ['en-US', 'wallClock', timeZone].join('|')
+  let built = formatters.get(key)
+  if (built === undefined) {
+    built = new Intl.DateTimeFormat('en-US', { ...ISO_PARTS.dateTime, second: '2-digit', timeZone })
+    formatters.set(key, built)
+  }
+  return built
+}
+
 /** How far ahead of UTC the clock of [timeZone] is at [date], in milliseconds. */
 function zoneOffset(date: Date, timeZone: string): number {
   const values: Partial<Record<Intl.DateTimeFormatPartTypes, number>> = {}
-  const parts = new Intl.DateTimeFormat('en-US', {
-    ...ISO_PARTS.dateTime,
-    second: '2-digit',
-    timeZone
-  }).formatToParts(date)
+  const parts = wallClockFormatter(timeZone).formatToParts(date)
   for (const part of parts) {
     values[part.type] = Number(part.value)
   }

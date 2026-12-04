@@ -6,6 +6,7 @@ import { type AudienceResource, AudienceRegistrationModeTag } from '@/entities/a
 import {
   invitationActorIsClient,
   invitationActorKindLabel,
+  invitationIsExpired,
   invitationIsPending,
   invitationName,
   invitationStatusColor,
@@ -34,7 +35,7 @@ const DAY_IN_MS = 24 * HOUR_IN_MS
 const expiryHint = computed(() => {
   const { invitation } = props
   if (!invitationIsPending(invitation)) {
-    return invitation.status === 'expired'
+    return invitationIsExpired(invitation)
       ? null
       : t('pages.invitationDetail.expiryNoLongerApplies')
   }
@@ -58,7 +59,7 @@ const creatorIdentifier = computed(() => {
 
 const expiryLabel = computed(() =>
   t(
-    props.invitation.status === 'expired'
+    invitationIsExpired(props.invitation)
       ? 'pages.invitationDetail.expiredAt'
       : 'pages.invitationDetail.expiresAt'
   )
@@ -83,7 +84,7 @@ const expiryLabel = computed(() =>
     </SaSummaryField>
     <!-- An audience has no screen, so it stays plain text, tagged with how somebody signs up to it
          where the configuration still declares it. -->
-    <SaSummaryField :label="t('pages.invitationDetail.audience')">
+    <SaSummaryField :label="t('common.audience')">
       <template #help>
         <DocHelpTooltip term="terms.audience.id" />
       </template>
@@ -92,7 +93,7 @@ const expiryLabel = computed(() =>
         <AudienceRegistrationModeTag v-if="audience" :audience="audience" />
       </span>
     </SaSummaryField>
-    <SaSummaryField :label="t('pages.invitationDetail.note')">
+    <SaSummaryField :label="t('common.note')">
       <template v-if="invitation.note">{{ invitation.note }}</template>
       <SaEmptyValue v-else />
     </SaSummaryField>

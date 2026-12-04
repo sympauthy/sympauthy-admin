@@ -32,6 +32,9 @@
     "moreInformation": "More information",
     "yes": "Yes",
     "no": "No",
+    "audience": "Audience",
+    "note": "Note",
+    "value": "Value",
     "collection": {
       "search": "Search",
       "matches": "{total} record matches | {total} records match",
@@ -170,7 +173,8 @@
       "claimLock": {
         "locked": "Locked",
         "editable": "Editable"
-      }
+      },
+      "atSignUp": "At sign-up"
     },
     "interactiveFlowPurpose": {
       "help": "What the flow was started to settle — signing in for an application, enrolling a second factor, confirming an action. A session carries the purpose it began with, and the server may give it more while it runs.",
@@ -429,7 +433,6 @@
       "title": "Clients",
       "client": "Client",
       "type": "Type",
-      "audience": "Audience",
       "redirectUris": "Redirect URIs",
       "moreRedirectUris": "+{n} more",
       "moreRedirectUrisShort": "+{n}",
@@ -446,7 +449,6 @@
         "public": "No secret; proves itself with PKCE",
         "confidential": "Authenticates with its own secret"
       },
-      "audience": "Audience",
       "grantTypes": {
         "label": "Grant types",
         "help": "The OAuth 2.1 grants this client may use: authorization_code sends a person through the sign-in flow, refresh_token trades a refresh token in for new ones, and client_credentials gets the client a token of its own with nobody signed in. See {link} for details.",
@@ -597,8 +599,6 @@
       "title": "Invitations",
       "code": "Code",
       "status": "Status",
-      "audience": "Audience",
-      "note": "Note",
       "expiresAt": "Expires",
       "actions": "Actions",
       "empty": "No invitations found.",
@@ -609,7 +609,6 @@
     "invitationNew": {
       "title": "New invitation",
       "steps": {
-        "audience": "Audience",
         "claims": "Claims",
         "details": "Details",
         "review": "Review",
@@ -625,7 +624,6 @@
       "audience": {
         "title": "Choose the audience",
         "description": "The person can only sign up to this audience. An invitation is what lets somebody into an audience whose registration is invitation-only.",
-        "legend": "Audience",
         "required": "Choose the audience the person signs up to.",
         "none": "No audience takes an invitation: every one this server declares is closed, so nobody could sign up with one.",
         "modes": {
@@ -638,8 +636,6 @@
         "title": "Pre-fill claims",
         "description": "The person starts their sign-up with these values. Lock a claim so they can't change it. Claims you don't add here are collected as usual.",
         "claim": "Claim",
-        "value": "Value",
-        "atSignUp": "At sign-up",
         "choose": "Choose a value",
         "valueRequired": "Give a value, or remove the claim.",
         "lockedHint": ", {claim} cannot be changed at sign-up; press to make it editable",
@@ -650,6 +646,7 @@
         "add": "Add claim",
         "addPlaceholder": "Choose a claim to pre-fill",
         "addSearch": "Search claims",
+        "nothingOffered": "This audience accepts no claim an invitation can pre-fill.",
         "nothingToAdd": "Every claim this audience accepts is already added.",
         "legend": "{locked}: shown at sign-up but can't be changed. {editable}: a starting value the person can correct."
       },
@@ -661,7 +658,6 @@
       "details": {
         "title": "Add details",
         "description": "Both are for you and the other administrators. The person you invite never sees them.",
-        "note": "Note",
         "noteHint": "Shown in the invitations list, to tell invitations apart.",
         "notePlaceholder": "Who the invitation is for",
         "expiresAfter": "Expires after",
@@ -678,9 +674,7 @@
       "review": {
         "title": "Review and create",
         "description": "Nothing is created until you confirm.",
-        "audience": "Audience",
         "claims": "Claims",
-        "note": "Note",
         "expires": "Expires",
         "edit": "Edit",
         "editAudience": "Edit audience",
@@ -709,8 +703,6 @@
       "code": "Code",
       "codePrefix": "First 8 characters only",
       "status": "Status",
-      "audience": "Audience",
-      "note": "Note",
       "createdBy": "Created by",
       "createdAt": "Created at",
       "expiresAt": "Expires at",
@@ -739,8 +731,6 @@
         "title": "Pre-filled claims",
         "applied": "Applied when the account was created.",
         "lockedHelp": "A locked claim can't be changed at sign-up.",
-        "value": "Value",
-        "atSignUp": "At sign-up",
         "none": "No claims are pre-filled. Everything is collected at sign-up.",
         "noneUsed": "No claims were pre-filled. Everything was collected at sign-up."
       },
@@ -799,7 +789,6 @@
       "grantType": "Grant type",
       "scopeCount": "{n} scope | {n} scopes",
       "client": "Client",
-      "audience": "Audience",
       "createdAt": "Created at",
       "actions": "Actions",
       "view": "View grant",
@@ -814,7 +803,6 @@
       "grantType": "Grant type",
       "user": "User",
       "client": "Client",
-      "audience": "Audience",
       "createdAt": "Created at",
       "expiresAt": {
         "label": "Expires at",
@@ -910,7 +898,6 @@
       "help": "A consent is the person's agreement to disclose some of their claims to an audience, given in the flow when a client asked for a scope. Every client of that audience reads it, and revoking it asks the person again the next time one of them needs the scope. See {link} for details.",
       "helpLinkText": "consents documentation",
       "helpLinkUrl": "https://sympauthy.github.io/functional/consent.html",
-      "audience": "Audience",
       "client": {
         "label": "Client",
         "help": "The client whose authorization request last updated this consent. The consent itself belongs to the audience and every client in it reads the same one, so this names who prompted the person rather than who holds what they agreed to. See {link} for details.",

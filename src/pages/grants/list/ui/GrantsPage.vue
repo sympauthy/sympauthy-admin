@@ -118,7 +118,7 @@ onMounted(async () => {
         field="audience_id"
         :filtered="grants.filters.isFiltered('audience_id')"
       >
-        {{ t('pages.grants.audience') }}
+        {{ t('common.audience') }}
       </SaTableHeader>
       <SaTableHeader
         fit
@@ -170,7 +170,7 @@ onMounted(async () => {
           <ClientLink truncate :client="grant.client" />
         </SaTableCell>
         <SaTableCell
-          :label="t('pages.grants.audience')"
+          :label="t('common.audience')"
           fit
           mono
           class="max-sm:mt-1 max-sm:basis-full sm:max-lg:hidden"

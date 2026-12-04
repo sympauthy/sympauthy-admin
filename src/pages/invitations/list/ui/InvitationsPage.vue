@@ -118,12 +118,12 @@ onMounted(async () => {
         field="audience_id"
         :filtered="invitations.filters.isFiltered('audience_id')"
       >
-        {{ t('pages.invitations.audience') }}
+        {{ t('common.audience') }}
         <template #help>
           <DocHelpTooltip term="terms.audience.id" />
         </template>
       </SaTableHeader>
-      <SaTableHeader hidden-below="sm">{{ t('pages.invitations.note') }}</SaTableHeader>
+      <SaTableHeader hidden-below="sm">{{ t('common.note') }}</SaTableHeader>
       <SaTableHeader
         fit
         hidden-below="sm"
@@ -156,10 +156,10 @@ onMounted(async () => {
             {{ invitationStatusLabel(invitation.status) }}
           </SaTag>
         </SaTableCell>
-        <SaTableCell :label="t('pages.invitations.audience')" truncate mono>
+        <SaTableCell :label="t('common.audience')" truncate mono>
           {{ invitation.audience_id }}
         </SaTableCell>
-        <SaTableCell :label="t('pages.invitations.note')" truncate hidden-below="sm">
+        <SaTableCell :label="t('common.note')" truncate hidden-below="sm">
           <span v-if="invitation.note">{{ invitation.note }}</span>
           <SaEmptyValue v-else />
         </SaTableCell>

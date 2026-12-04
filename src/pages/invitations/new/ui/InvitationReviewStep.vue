@@ -45,7 +45,7 @@ const { t } = useI18n()
     <SaAlert v-if="error" color="danger">{{ error }}</SaAlert>
 
     <SaDefinitionList>
-      <SaDefinitionRow :label="t('pages.invitationNew.review.audience')">
+      <SaDefinitionRow :label="t('common.audience')">
         <div class="flex items-start justify-between gap-3">
           <span class="flex min-h-control flex-wrap items-center gap-2">
             <span class="font-mono">{{ draft.audienceId }}</span>
@@ -89,7 +89,7 @@ const { t } = useI18n()
         </div>
       </SaDefinitionRow>
 
-      <SaDefinitionRow :label="t('pages.invitationNew.review.note')">
+      <SaDefinitionRow :label="t('common.note')">
         <div class="flex items-start justify-between gap-3">
           <span class="flex min-h-control min-w-0 items-center">
             <template v-if="draft.note.trim()">{{ draft.note.trim() }}</template>

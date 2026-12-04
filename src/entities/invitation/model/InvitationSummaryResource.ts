@@ -30,6 +30,27 @@ export function invitationIsPending(
   return invitation.status === 'pending'
 }
 
+/** Whether somebody signed up with the invitation, which nobody else can now. */
+export function invitationIsConsumed(
+  invitation: Pick<InvitationSummaryResource, 'status'>
+): boolean {
+  return invitation.status === 'consumed'
+}
+
+/** Whether the invitation was cancelled before anybody signed up with it. */
+export function invitationIsRevoked(
+  invitation: Pick<InvitationSummaryResource, 'status'>
+): boolean {
+  return invitation.status === 'revoked'
+}
+
+/** Whether the invitation reached its expiry before anybody signed up with it. */
+export function invitationIsExpired(
+  invitation: Pick<InvitationSummaryResource, 'status'>
+): boolean {
+  return invitation.status === 'expired'
+}
+
 /**
  * The invitation as an operator reads it: the first characters of its code, which are all the
  * server keeps of it, followed by an ellipsis saying the code goes on.

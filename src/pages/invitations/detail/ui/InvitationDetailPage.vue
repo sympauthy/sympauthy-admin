@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { InformationCircleIcon, NoSymbolIcon } from '@heroicons/vue/20/solid'
 import { SaAlert, SaCard, SaLoadingState, SaPageActions } from '@sympauthy/design'
-import { AudienceApi, type AudienceResource } from '@/entities/audience'
+import { useAudienceStore } from '@/entities/audience'
 import { ClaimApi, type ClaimResource } from '@/entities/claim'
 import {
   InvitationApi,
@@ -29,7 +29,7 @@ import InvitationTimelinePanel from './InvitationTimelinePanel.vue'
 const route = useRoute()
 const { t } = useI18n()
 const api = new InvitationApi()
-const audienceApi = new AudienceApi()
+const audienceStore = useAudienceStore()
 const claimApi = new ClaimApi()
 const { setLabel } = useBreadcrumb()
 const isPhone = useIsPhone()
@@ -46,12 +46,13 @@ const notFound = ref(false)
 // The configuration the record is drawn with: the audience's registration mode, and which claim is
 // an identifier and how its value reads. The record reads without it, and says what is missing, so
 // it is read once beside the record rather than before it, and not again when the record is.
-const audiences = ref<AudienceResource[]>([])
 const claims = ref(new Map<string, ClaimResource>())
 const configurationError = ref(false)
 
 const audience = computed(() =>
-  audiences.value.find(({ audience_id }) => audience_id === invitation.value?.audience_id)
+  audienceStore.allAudiences.find(
+    ({ audience_id }) => audience_id === invitation.value?.audience_id
+  )
 )
 
 const revoking = ref(false)
@@ -90,19 +91,15 @@ function onAction(key: string) {
 
 async function loadConfiguration() {
   configurationError.value = false
-  const [audiencesResult, claimsResult] = await Promise.all([
-    fetchAllPages(
-      (params) => audienceApi.listAudiences(params),
-      (content) => content.audiences
-    ),
+  const [, claimsResult] = await Promise.all([
+    audienceStore.fetchAllAudiences(),
     fetchAllPages(
       (params) => claimApi.listClaims(params),
       (content) => content.claims
     )
   ])
-  audiences.value = audiencesResult.items ?? []
   claims.value = new Map((claimsResult.items ?? []).map((claim) => [claim.id, claim]))
-  configurationError.value = !audiencesResult.items || !claimsResult.items
+  configurationError.value = audienceStore.allAudiencesError !== null || !claimsResult.items
 }
 
 async function load(id: string) {
@@ -160,7 +157,7 @@ onMounted(() => {
         <ActionsDropdown :actions="actions" @action="onAction">
           <template v-if="pending" #expanded>
             <CommonButton
-              variant="danger"
+              variant="secondary"
               :icon="NoSymbolIcon"
               :label="t('revokeInvitationDialog.action')"
               :required-scopes="REVOKE_SCOPES"

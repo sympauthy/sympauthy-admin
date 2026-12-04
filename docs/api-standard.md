@@ -89,9 +89,13 @@ otherwise have said, and what is validated is unchanged.
 array named after what it holds.** The item resource is spread into it — `items: {
 ...userResourceSchema }` — so one declaration validates both.
 
-**Two bodies of one record declare the fields they share once, in a `…BaseResource`.** It holds
-their type, and their schema's `properties` and `required` typed by `ObjectSchemaProperties` and
+**Bodies of one record declare the fields they share once, in a `…BaseResource`.** It holds their
+type, and their schema's `properties` and `required` typed by `ObjectSchemaProperties` and
 `ObjectSchemaRequired`; each body intersects the type and spreads both parts, adding only its own.
+
+**Where only some of the bodies share the base, what every one of them carries is a
+`…CoreResource`,** and the base is built from it as a body is. The answer to an invitation's
+creation carries the core and its code, and the base is its summary's and its detail's alone.
 
 **A response body every surface shares lives in `shared/api`.** The capability document and the
 page every list answers with are those, because each describes a collection rather than any

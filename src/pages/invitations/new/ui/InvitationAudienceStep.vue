@@ -12,12 +12,17 @@ import {
  * Which audience the person invited signs up to: one card per audience offered, its registration
  * mode tagged as the audiences screen tags it.
  */
-defineProps<{
-  /** The audiences an invitation can be used in, which leaves out a closed one. */
-  audiences: AudienceResource[]
-  /** Marks the cards, once Continue was pressed with none chosen. */
-  invalid?: boolean
-}>()
+withDefaults(
+  defineProps<{
+    /** The audiences an invitation can be used in, which leaves out a closed one. */
+    audiences: AudienceResource[]
+    /** Marks the cards, once Continue was pressed with none chosen. */
+    invalid?: boolean
+  }>(),
+  {
+    invalid: false
+  }
+)
 
 const audienceId = defineModel<string | null>({ required: true })
 
@@ -39,7 +44,7 @@ const errorId = useId()
       <!-- A native radio per card, so the arrow keys move between them as any radio group does; the
            whole card is its label, and so its target. -->
       <fieldset class="space-y-3" :aria-describedby="invalid ? errorId : undefined">
-        <legend class="sr-only">{{ t('pages.invitationNew.audience.legend') }}</legend>
+        <legend class="sr-only">{{ t('common.audience') }}</legend>
         <label
           v-for="audience in audiences"
           :key="audience.audience_id"

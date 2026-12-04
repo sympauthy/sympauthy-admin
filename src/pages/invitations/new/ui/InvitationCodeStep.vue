@@ -104,13 +104,13 @@ async function onCopy() {
     <SaAlert color="warning">{{ t('pages.invitationNew.code.shownOnce') }}</SaAlert>
 
     <SaDefinitionList>
-      <SaDefinitionRow :label="t('pages.invitationNew.review.audience')" mono>
+      <SaDefinitionRow :label="t('common.audience')" mono>
         {{ invitation.audience_id }}
       </SaDefinitionRow>
       <SaDefinitionRow :label="t('pages.invitationNew.review.claims')">
         {{ claimsSummary }}
       </SaDefinitionRow>
-      <SaDefinitionRow :label="t('pages.invitationNew.review.note')">
+      <SaDefinitionRow :label="t('common.note')">
         <template v-if="invitation.note">{{ invitation.note }}</template>
         <SaEmptyValue v-else />
       </SaDefinitionRow>

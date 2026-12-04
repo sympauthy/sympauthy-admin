@@ -1,57 +1,23 @@
 import type { JSONSchemaType } from 'ajv'
+import {
+  type InvitationCoreResource,
+  invitationCoreResourceProperties,
+  invitationCoreResourceRequired
+} from './InvitationCoreResource'
 
-export type CreatedInvitationResource = {
-  invitation_id: string
+export type CreatedInvitationResource = InvitationCoreResource & {
   token: string
-  audience_id: string
-  status: string
-  claims?: Record<string, string> | null
-  locked_claims?: string[] | null
-  note?: string | null
-  created_at: string
-  expires_at: string
 }
 
 export const createdInvitationResourceSchema: JSONSchemaType<CreatedInvitationResource> = {
   type: 'object',
   properties: {
-    invitation_id: {
-      type: 'string'
-    },
+    ...invitationCoreResourceProperties,
     token: {
-      type: 'string'
-    },
-    audience_id: {
-      type: 'string'
-    },
-    status: {
-      type: 'string'
-    },
-    claims: {
-      type: 'object',
-      additionalProperties: {
-        type: 'string'
-      },
-      required: [],
-      nullable: true
-    },
-    locked_claims: {
-      type: 'array',
-      items: { type: 'string' },
-      nullable: true
-    },
-    note: {
-      type: 'string',
-      nullable: true
-    },
-    created_at: {
-      type: 'string'
-    },
-    expires_at: {
       type: 'string'
     }
   },
-  required: ['invitation_id', 'token', 'audience_id', 'status', 'created_at', 'expires_at'],
+  required: [...invitationCoreResourceRequired, 'token'],
   additionalProperties: true
 }
 

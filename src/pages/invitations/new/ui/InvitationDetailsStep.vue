@@ -67,7 +67,7 @@ const dateError = computed(() => {
     </div>
 
     <SaField
-      :label="t('pages.invitationNew.details.note')"
+      :label="t('common.note')"
       :for="noteFieldId"
       :hint="t('pages.invitationNew.details.noteHint')"
       optional

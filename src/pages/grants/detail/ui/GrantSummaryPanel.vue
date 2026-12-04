@@ -59,7 +59,7 @@ const { t } = useI18n()
       <ClientLink truncate identified :client="grant.client" />
     </SaSummaryField>
     <!-- An audience has no screen, so it stays plain text, cut by the field itself. -->
-    <SaSummaryField mono :label="t('pages.grantDetail.audience')">
+    <SaSummaryField mono :label="t('common.audience')">
       <template #help>
         <DocHelpTooltip term="terms.audience.id" />
       </template>
