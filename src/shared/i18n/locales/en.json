@@ -176,30 +176,79 @@
       },
       "atSignUp": "At sign-up"
     },
-    "interactiveFlowPurpose": {
-      "help": "What the flow was started to settle — signing in for an application, enrolling a second factor, confirming an action. A session carries the purpose it began with, and the server may give it more while it runs.",
-      "values": {
-        "confirm": "Approving an action",
-        "oauth2_authorize": "Signing in at a client's request",
-        "mfa_enrollment": "Setting up a second factor",
-        "mfa_challenge": "Checking a second factor",
-        "reauthentication": "Proving the account again",
-        "link_provider": "Linking a third-party provider"
+    "interactiveFlowSession": {
+      "flowType": {
+        "values": {
+          "oauth2_authorize": "Signing in for a client",
+          "mfa_enrollment": "Setting up a second factor",
+          "link_provider": "Linking a provider"
+        },
+        "valuesHelp": {
+          "oauth2_authorize": "The client sent the person here to sign in and come back with an authorization code.",
+          "mfa_enrollment": "The person sets up a second factor on their account, from a link a client or an administrator handed them.",
+          "link_provider": "The person links a third-party provider to their account, from a link a client or an administrator handed them."
+        }
       },
-      "valuesHelp": {
-        "confirm": "The person is asked to approve an action a client or an administrator started on their behalf.",
-        "oauth2_authorize": "The client sent the person here to sign in and come back with an authorization code.",
-        "mfa_enrollment": "The person sets up a second factor on their account.",
-        "mfa_challenge": "The person proves a second factor before the flow goes on.",
-        "reauthentication": "The person proves their primary credential again before a sensitive action goes on.",
-        "link_provider": "The person links a third-party provider to their account."
+      "step": {
+        "values": {
+          "confirm": "Approving an action",
+          "sign_in": "Signing in",
+          "sign_up": "Signing up",
+          "claims": "Giving claims",
+          "claims_validation": "Validating claims",
+          "mfa_enrollment": "Picking a second factor to set up",
+          "totp_enrollment": "Setting up an authenticator app",
+          "mfa_challenge": "Picking a second factor to check",
+          "totp_challenge": "Checking an authenticator app code",
+          "reauthentication": "Proving the account again",
+          "link_provider": "Linking a provider",
+          "password_reset": "Asking to reset a forgotten password",
+          "password_reset_validation": "Entering the password reset code",
+          "password_reset_choice": "Choosing a new password"
+        },
+        "valuesHelp": {
+          "confirm": "The person is asked to approve an action a client or an administrator started on their behalf.",
+          "sign_in": "The person proves who they are, with a password or through a third-party provider.",
+          "sign_up": "The person creates the account the session goes on with, or signs in to one that already exists.",
+          "claims": "The person gives the claims the account does not hold yet and the flow asks for.",
+          "claims_validation": "The person enters the code sent to an email address or a phone number they gave, proving it is theirs.",
+          "mfa_enrollment": "The person picks which second factor to set up, where more than one is offered or setting one up is optional.",
+          "totp_enrollment": "The person adds the account to an authenticator app and enters the first code it shows.",
+          "mfa_challenge": "The person picks which of their second factors to prove, where more than one is enrolled.",
+          "totp_challenge": "The person enters the code their authenticator app shows.",
+          "reauthentication": "The person proves their primary credential again before a sensitive action goes on.",
+          "link_provider": "The person signs in to the third-party provider, which is then linked to their account.",
+          "password_reset": "The person asks to reset a password they forgot, and is sent a code to prove the account is theirs.",
+          "password_reset_validation": "The person enters the code they were sent.",
+          "password_reset_choice": "The person chooses the password the account signs in with from now on."
+        },
+        "status": {
+          "values": {
+            "completed": "completed",
+            "current": "current",
+            "pending": "pending"
+          }
+        }
       },
       "status": {
+        "help": "A session is one person's trip through this server's own pages — signing in for an application, enrolling a second factor, confirming an action. An ongoing one is still in flight; completed, cancelled, failed and expired are what it ended as, and an expired one is a trip the person simply stopped. See {link} for details.",
+        "helpLinkText": "session state documentation",
+        "helpLinkUrl": "https://sympauthy.github.io/functional/interactive_flow.html#the-session-state",
         "values": {
+          "ongoing": "ongoing",
           "completed": "completed",
-          "current": "current",
-          "pending": "pending"
+          "cancelled": "cancelled",
+          "failed": "failed",
+          "expired": "expired"
         }
+      },
+      "user": {
+        "help": "Who the session has identified, which is nobody until the person has authenticated. One creating the account it will belong to reads as signing up, and one that has identified nobody at all carries a dash."
+      },
+      "currentStep": {
+        "help": "A session takes the person through steps, one page each, in an order its type of flow sets and the server may extend while it runs. A row names the step the person stands on, or stalled on where the session expired, and none once it completed, failed or was cancelled. Filtering by a step keeps every session carrying it, whether the person passed it, stands on it or has it still ahead. See {link} for details.",
+        "helpLinkText": "interactive flow documentation",
+        "helpLinkUrl": "https://sympauthy.github.io/functional/interactive_flow.html#how-the-flow-progresses"
       },
       "debug": {
         "client_id": {
@@ -274,6 +323,9 @@
         "challengeable_methods": {
           "label": "Methods it can challenge"
         },
+        "user_id": {
+          "label": "User"
+        },
         "primary_credential_proven_at": {
           "label": "Primary credential proven at"
         },
@@ -282,24 +334,32 @@
         },
         "authorizing_provider_id": {
           "label": "Provider authorizing now"
+        },
+        "missing_claims": {
+          "label": "Missing claims"
+        },
+        "validation_media": {
+          "label": "Waiting for validation",
+          "values": {
+            "email": "Email",
+            "sms": "SMS"
+          }
+        },
+        "target_subject": {
+          "label": "Subject at the provider"
+        },
+        "code_sent_to_user_id": {
+          "label": "Code sent for user"
+        },
+        "requested_at": {
+          "label": "Requested at"
+        },
+        "code_proven_at": {
+          "label": "Code proven at"
+        },
+        "password_chosen_at": {
+          "label": "Password chosen at"
         }
-      }
-    },
-    "interactiveFlowSession": {
-      "status": {
-        "help": "A session is one person's trip through this server's own pages — signing in for an application, enrolling a second factor, confirming an action. An ongoing one is still in flight; completed, cancelled, failed and expired are what it ended as, and an expired one is a trip the person simply stopped. See {link} for details.",
-        "helpLinkText": "session state documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/interactive_flow.html#the-session-state",
-        "values": {
-          "ongoing": "ongoing",
-          "completed": "completed",
-          "cancelled": "cancelled",
-          "failed": "failed",
-          "expired": "expired"
-        }
-      },
-      "user": {
-        "help": "Who the session has identified, which is nobody until the person has authenticated. One creating the account it will belong to reads as signing up, and one that has identified nobody at all carries a dash."
       }
     },
     "grant": {
@@ -854,6 +914,7 @@
       "title": "Sessions",
       "session": "Session",
       "status": "Status",
+      "step": "Step",
       "user": "User",
       "client": "Client",
       "started": "Started",
@@ -863,7 +924,7 @@
     },
     "sessionDetail": {
       "title": "Session",
-      "label": "{purpose} · {started}",
+      "label": "{flowType} · {started}",
       "views": "Views of this session",
       "sessionId": "Session ID",
       "copySessionId": "Copy session ID",
@@ -979,14 +1040,14 @@
       "empty": "Nothing was recorded against this session. Recording is best-effort and never fails a flow, so a session may hold no place at all.",
       "search": "Search by address, user agent or place"
     },
-    "sessionPurposes": {
-      "title": "Purposes",
-      "summary": "What the session was started to settle, and how far it got.",
-      "about": "About purposes",
-      "help": "A purpose is something a flow can only settle with the person in front of a browser: signing in for an application, enrolling a second factor, confirming an action. One card per purpose this session carries, in the order it drives them, with what the session holds for each. See {link} for details.",
+    "sessionSteps": {
+      "title": "Steps",
+      "summary": "What the session is for, the steps it goes through, and how far it got.",
+      "about": "About steps",
+      "help": "A session runs one type of flow — signing in for a client, setting up a second factor, linking a provider — and takes the person through it in steps, one page each. The view shows what the session holds for its type, and for each step in the order the session goes through them, with how far it got. See {link} for details.",
       "helpLinkText": "interactive flow documentation",
       "helpLinkUrl": "https://sympauthy.github.io/functional/interactive_flow.html",
-      "noDebugInformation": "This purpose has nothing to say about the session.",
+      "noDebugInformation": "This step has nothing to say about the session.",
       "scopeCount": "{n} scope | {n} scopes",
       "checks": "Request parameters",
       "presence": {

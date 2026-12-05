@@ -18,7 +18,7 @@ import { UserConsentsPage } from '@/pages/users/consents'
 import { UserMfaPage } from '@/pages/users/mfa'
 import { UserProvidersPage } from '@/pages/users/providers'
 import { SessionDetailPage, SessionViewsPage } from '@/pages/sessions/detail'
-import { SessionPurposesPage } from '@/pages/sessions/purposes'
+import { SessionStepsPage } from '@/pages/sessions/steps'
 import { SessionSecurityContextsPage } from '@/pages/sessions/security-contexts'
 import { SessionFailurePage } from '@/pages/sessions/failure'
 import { CallbackPage } from '@/pages/callback'
@@ -278,7 +278,7 @@ export function makeRouter() {
       },
       {
         // The record's shell, laid out as the user's: landing on it lists its views on a phone and
-        // opens the purposes on a wider screen.
+        // opens the steps on a wider screen.
         path: '/sessions/:sessionId',
         component: SessionDetailPage,
         meta: {
@@ -292,16 +292,18 @@ export function makeRouter() {
             name: 'sessionDetail',
             component: SessionViewsPage,
             meta: { requiresAuth: true },
-            beforeEnter: (to) =>
-              useIsPhone().value || { name: 'sessionPurposes', params: to.params }
+            beforeEnter: (to) => useIsPhone().value || { name: 'sessionSteps', params: to.params }
           },
+          // The view was named purposes before the server read a session as a type and its steps,
+          // and a link kept from then still opens it.
+          { path: 'purposes', redirect: { name: 'sessionSteps' } },
           {
-            path: 'purposes',
-            name: 'sessionPurposes',
-            component: SessionPurposesPage,
+            path: 'steps',
+            name: 'sessionSteps',
+            component: SessionStepsPage,
             meta: {
               requiresAuth: true,
-              view: { label: 'pages.sessionPurposes.title', record: 'sessionDetail' }
+              view: { label: 'pages.sessionSteps.title', record: 'sessionDetail' }
             }
           },
           {

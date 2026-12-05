@@ -2,7 +2,7 @@ import type { JSONSchemaType } from 'ajv'
 import { translateMessageOr } from '@/shared/i18n'
 
 /**
- * One value a session holds for a purpose, for an operator to read.
+ * One value a session holds for its type of flow or for one of its steps, for an operator to read.
  *
  * `code` is a key the server never renames, so a screen may switch on it to label and draw the value.
  * `type` says how `value` is written — `text` a string, `text_list` an array of strings, `date` a
@@ -54,12 +54,12 @@ export const interactiveFlowSessionDebugInformationResourceSchema: JSONSchemaTyp
  * which names the field it came from closely enough to grep the server for.
  */
 export function debugInformationLabel(code: string): string {
-  return translateMessageOr(`terms.interactiveFlowPurpose.debug.${code}.label`, code)
+  return translateMessageOr(`terms.interactiveFlowSession.debug.${code}.label`, code)
 }
 
 /** What an entry is there for, where the panel has a sentence saying so. */
 export function debugInformationHelp(code: string): string | undefined {
-  return translateMessageOr(`terms.interactiveFlowPurpose.debug.${code}.help`, '') || undefined
+  return translateMessageOr(`terms.interactiveFlowSession.debug.${code}.help`, '') || undefined
 }
 
 /**
@@ -67,5 +67,16 @@ export function debugInformationHelp(code: string): string | undefined {
  * server's. Any other value, and one of those the panel does not know yet, is read as it arrived.
  */
 export function debugInformationValueLabel(code: string, value: string): string {
-  return translateMessageOr(`terms.interactiveFlowPurpose.debug.${code}.values.${value}`, value)
+  return translateMessageOr(`terms.interactiveFlowSession.debug.${code}.values.${value}`, value)
+}
+
+/**
+ * The entry holding `code`, or undefined where the list answers none — a code a server added after
+ * this panel, or one it removed, is read as no entry at all.
+ */
+export function findDebugInformation(
+  debug: InteractiveFlowSessionDebugInformationResource[],
+  code: string
+): InteractiveFlowSessionDebugInformationResource | undefined {
+  return debug.find((information) => information.code === code)
 }

@@ -270,7 +270,7 @@ view. A view some records carry and others do not cannot be what a URL falls bac
 
 **A view exists for each of the record's collections, and one more per view the record holds that is
 neither a collection nor part of the record itself.** A user's views are its collections; a session
-adds its purposes to its places.
+adds its steps to its places.
 
 **What identifies or qualifies the record sits in the shell, not in a view.** A session's status
 sits beside its identifier, so what became of it is read whichever view is open.

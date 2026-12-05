@@ -2,9 +2,8 @@ import {
   debugInformationHelp,
   debugInformationLabel,
   debugInformationValueLabel,
-  type InteractiveFlowSessionDebugInformationResource,
-  type InteractiveFlowSessionPurposeProgressResource,
-  purposeDebugInformation
+  findDebugInformation,
+  type InteractiveFlowSessionDebugInformationResource
 } from '@/entities/session'
 import { grantConsentedByLabel, grantGrantedByLabel } from '@/entities/grant'
 import { formatDateTime, formatTime, isoDateTime } from '@/shared/lib'
@@ -66,61 +65,75 @@ const MONO_CODES = new Set([
   'client_id',
   'redirect_uri',
   'target_provider_id',
+  'target_subject',
   'authorizing_provider_id'
 ])
 
+/**
+ * The codes whose value names a record with a screen of its own, read as a link to it: the account a
+ * password reset code was sent for, and the one a re-authentication proves.
+ */
+const LINK_CODES: Record<string, { name: string; param: string }> = {
+  code_sent_to_user_id: { name: 'userDetail', param: 'userId' },
+  user_id: { name: 'userDetail', param: 'userId' }
+}
+
 /** How a row's value is drawn. */
-export type PurposeRowValue =
+export type DebugRowValue =
   | { kind: 'empty' }
   | { kind: 'scopes'; scopes: string[]; scopeType?: string }
   | { kind: 'tags'; tags: string[] }
   | { kind: 'date'; datetime: string; text: string }
   | { kind: 'text'; text: string; mono: boolean }
+  | { kind: 'link'; text: string; to: { name: string; params: Record<string, string> } }
 
-export interface PurposeRow {
+export interface DebugRow {
   code: string
   label: string
   /** Under the label: how many scopes were asked for, or how and when they were given. */
   caption?: string
-  value: PurposeRowValue
+  value: DebugRowValue
 }
 
-export interface PurposeCheck {
+export interface DebugCheck {
   code: string
   label: string
-  /** Whether the session holds the value; `unknown` where the purpose has no record to ask. */
+  /** Whether the session holds the value; `unknown` where the type or the step has no record to ask. */
   state: 'present' | 'absent' | 'unknown'
   /** The value read beside the presence: the method of a code challenge, an invitation's ID. */
   detail?: string
   help?: string
 }
 
-export interface PurposeEntries {
-  rows: PurposeRow[]
-  checks: PurposeCheck[]
+export interface DebugEntries {
+  rows: DebugRow[]
+  checks: DebugCheck[]
   /** Whether a row lists scopes, which is what the card's legend is drawn for. */
   listsScopes: boolean
 }
 
 /**
- * The entries of one purpose as its card draws them: a row for each value, and a check for each
- * parameter the request carried — whether it held a value the server does not publish, and the
- * invitation it named, where it named one.
+ * The entries of a type of flow or of one step, as its card draws them: a row for each value, and a
+ * check for each parameter the request carried — whether it held a value the server does not
+ * publish, and the invitation it named, where it named one.
  *
  * The order is the server's. An entry another one reads as its caption or its detail is not drawn
- * twice, and neither is a client the session's summary already names.
+ * twice, and neither is a client the session's summary already names — a session naming none keeps
+ * its empty client entry, which is what says nobody named one.
  */
-export function purposeEntries(
-  progress: InteractiveFlowSessionPurposeProgressResource,
+export function debugEntries(
+  debug: InteractiveFlowSessionDebugInformationResource[],
   sessionClientId: string | null | undefined,
   scopeCount: (count: number) => string
-): PurposeEntries {
-  const rows: PurposeRow[] = []
-  const checks: PurposeCheck[] = []
+): DebugEntries {
+  const rows: DebugRow[] = []
+  const checks: DebugCheck[] = []
 
-  for (const information of progress.debug) {
+  for (const information of debug) {
     const { code } = information
-    if (FOLDED_CODES.has(code) || (code === 'client_id' && information.value === sessionClientId)) {
+    const namesSessionClient =
+      code === 'client_id' && sessionClientId != null && information.value === sessionClientId
+    if (FOLDED_CODES.has(code) || namesSessionClient) {
       continue
     }
 
@@ -138,7 +151,7 @@ export function purposeEntries(
     }
 
     if (information.type === 'presence') {
-      const detail = DETAILS[code] ? purposeDebugInformation(progress, DETAILS[code]) : undefined
+      const detail = DETAILS[code] ? findDebugInformation(debug, DETAILS[code]) : undefined
       checks.push({
         code,
         label: debugInformationLabel(code),
@@ -153,9 +166,7 @@ export function purposeEntries(
     rows.push({
       code,
       label: debugInformationLabel(code),
-      caption: scopeList
-        ? scopeListCaption(progress, information, scopeList, scopeCount)
-        : undefined,
+      caption: scopeList ? scopeListCaption(debug, information, scopeList, scopeCount) : undefined,
       value: rowValue(information, scopeList)
     })
   }
@@ -177,7 +188,7 @@ function presenceState(value: InteractiveFlowSessionDebugInformationResource['va
 function rowValue(
   { code, type, value }: InteractiveFlowSessionDebugInformationResource,
   scopeList: ScopeList | undefined
-): PurposeRowValue {
+): DebugRowValue {
   if (value == null || (Array.isArray(value) && value.length === 0)) {
     return { kind: 'empty' }
   }
@@ -188,6 +199,10 @@ function rowValue(
   }
   if (type === 'date' && typeof value === 'string') {
     return { kind: 'date', datetime: isoDateTime(value), text: formatDateTime(value) }
+  }
+  if (typeof value === 'string' && LINK_CODES[code]) {
+    const { name, param } = LINK_CODES[code]
+    return { kind: 'link', text: value, to: { name, params: { [param]: value } } }
   }
   if (typeof value === 'string') {
     return {
@@ -201,7 +216,7 @@ function rowValue(
 }
 
 function scopeListCaption(
-  progress: InteractiveFlowSessionPurposeProgressResource,
+  debug: InteractiveFlowSessionDebugInformationResource[],
   information: InteractiveFlowSessionDebugInformationResource,
   { by, at, byLabel }: ScopeList,
   scopeCount: (count: number) => string
@@ -209,8 +224,8 @@ function scopeListCaption(
   if (!by && !at) {
     return Array.isArray(information.value) ? scopeCount(information.value.length) : undefined
   }
-  const byValue = by ? purposeDebugInformation(progress, by)?.value : undefined
-  const atValue = at ? purposeDebugInformation(progress, at)?.value : undefined
+  const byValue = by ? findDebugInformation(debug, by)?.value : undefined
+  const atValue = at ? findDebugInformation(debug, at)?.value : undefined
   const parts = [
     typeof byValue === 'string' && byLabel ? byLabel(byValue) : undefined,
     typeof atValue === 'string' ? formatTime(atValue) : undefined

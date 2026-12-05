@@ -13,7 +13,7 @@ import {
  * Why a session ended where it did is a view of its own rather than a panel above the views: it
  * belongs to a session that ended in a failure, and a section held for some would cost every
  * session the height it takes. It comes first, since it is the question an operator opens such a
- * session with — the record still falls back to the purposes, which every session has.
+ * session with — the record still falls back to the steps, which every session has.
  */
 export function useInteractiveFlowSessionViews() {
   const route = useRoute()
@@ -26,7 +26,7 @@ export function useInteractiveFlowSessionViews() {
       store.session && interactiveFlowSessionEndedInFailure(store.session.status)
         ? (['sessionFailure'] as const)
         : []
-    return [...failure, 'sessionPurposes', 'sessionSecurityContexts'].map((name) => ({
+    return [...failure, 'sessionSteps', 'sessionSecurityContexts'].map((name) => ({
       name,
       label: t(`pages.${name}.title`),
       description: t(`pages.${name}.summary`),

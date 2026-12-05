@@ -45,7 +45,7 @@ explains stays under that screen's `pages.<route>`, so `terms.` never becomes a 
 page's labels.
 
 **A value the server publishes is translated under `terms.<set>.values.<value>`.** The origin of a
-claim, the status of a session, the purpose of an interactive flow: the key is the value the API
+claim, the status of a session, the type of an interactive flow: the key is the value the API
 sent, so a component translates without a mapping of its own.
 
 **The `values` segment is what keeps a set's own keys off its values.** The `label` a column is read
