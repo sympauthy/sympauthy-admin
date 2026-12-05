@@ -176,60 +176,60 @@
       },
       "atSignUp": "At sign-up"
     },
-    "interactiveFlowType": {
-      "values": {
-        "oauth2_authorize": "Signing in for a client",
-        "mfa_enrollment": "Setting up a second factor",
-        "link_provider": "Linking a provider"
-      },
-      "valuesHelp": {
-        "oauth2_authorize": "The client sent the person here to sign in and come back with an authorization code.",
-        "mfa_enrollment": "The person sets up a second factor on their account, from a link a client or an administrator handed them.",
-        "link_provider": "The person links a third-party provider to their account, from a link a client or an administrator handed them."
-      }
-    },
-    "interactiveFlowStep": {
-      "values": {
-        "confirm": "Approving an action",
-        "sign_in": "Signing in",
-        "sign_up": "Signing up",
-        "claims": "Giving claims",
-        "claims_validation": "Validating claims",
-        "mfa_enrollment": "Picking a second factor to set up",
-        "totp_enrollment": "Setting up an authenticator app",
-        "mfa_challenge": "Picking a second factor to check",
-        "totp_challenge": "Checking an authenticator app code",
-        "reauthentication": "Proving the account again",
-        "link_provider": "Linking a provider",
-        "password_reset": "Asking to reset a forgotten password",
-        "password_reset_validation": "Entering the password reset code",
-        "password_reset_choice": "Choosing a new password"
-      },
-      "valuesHelp": {
-        "confirm": "The person is asked to approve an action a client or an administrator started on their behalf.",
-        "sign_in": "The person proves who they are, with a password or through a third-party provider.",
-        "sign_up": "The person creates the account the session goes on with.",
-        "claims": "The person gives the claims the account does not hold yet and the flow asks for.",
-        "claims_validation": "The person enters the code sent to an email address or a phone number they gave, proving it is theirs.",
-        "mfa_enrollment": "The person picks which second factor to set up, where more than one is offered or setting one up is optional.",
-        "totp_enrollment": "The person adds the account to an authenticator app and enters the first code it shows.",
-        "mfa_challenge": "The person picks which of their second factors to prove, where more than one is enrolled.",
-        "totp_challenge": "The person enters the code their authenticator app shows.",
-        "reauthentication": "The person proves their primary credential again before a sensitive action goes on.",
-        "link_provider": "The person signs in to the third-party provider, which is then linked to their account.",
-        "password_reset": "The person asks to reset a password they forgot, and is sent a code to prove the account is theirs.",
-        "password_reset_validation": "The person enters the code they were sent.",
-        "password_reset_choice": "The person chooses the password the account signs in with from now on."
-      },
-      "status": {
-        "values": {
-          "completed": "completed",
-          "current": "current",
-          "pending": "pending"
-        }
-      }
-    },
     "interactiveFlowSession": {
+      "flowType": {
+        "values": {
+          "oauth2_authorize": "Signing in for a client",
+          "mfa_enrollment": "Setting up a second factor",
+          "link_provider": "Linking a provider"
+        },
+        "valuesHelp": {
+          "oauth2_authorize": "The client sent the person here to sign in and come back with an authorization code.",
+          "mfa_enrollment": "The person sets up a second factor on their account, from a link a client or an administrator handed them.",
+          "link_provider": "The person links a third-party provider to their account, from a link a client or an administrator handed them."
+        }
+      },
+      "step": {
+        "values": {
+          "confirm": "Approving an action",
+          "sign_in": "Signing in",
+          "sign_up": "Signing up",
+          "claims": "Giving claims",
+          "claims_validation": "Validating claims",
+          "mfa_enrollment": "Picking a second factor to set up",
+          "totp_enrollment": "Setting up an authenticator app",
+          "mfa_challenge": "Picking a second factor to check",
+          "totp_challenge": "Checking an authenticator app code",
+          "reauthentication": "Proving the account again",
+          "link_provider": "Linking a provider",
+          "password_reset": "Asking to reset a forgotten password",
+          "password_reset_validation": "Entering the password reset code",
+          "password_reset_choice": "Choosing a new password"
+        },
+        "valuesHelp": {
+          "confirm": "The person is asked to approve an action a client or an administrator started on their behalf.",
+          "sign_in": "The person proves who they are, with a password or through a third-party provider.",
+          "sign_up": "The person creates the account the session goes on with, or signs in to one that already exists.",
+          "claims": "The person gives the claims the account does not hold yet and the flow asks for.",
+          "claims_validation": "The person enters the code sent to an email address or a phone number they gave, proving it is theirs.",
+          "mfa_enrollment": "The person picks which second factor to set up, where more than one is offered or setting one up is optional.",
+          "totp_enrollment": "The person adds the account to an authenticator app and enters the first code it shows.",
+          "mfa_challenge": "The person picks which of their second factors to prove, where more than one is enrolled.",
+          "totp_challenge": "The person enters the code their authenticator app shows.",
+          "reauthentication": "The person proves their primary credential again before a sensitive action goes on.",
+          "link_provider": "The person signs in to the third-party provider, which is then linked to their account.",
+          "password_reset": "The person asks to reset a password they forgot, and is sent a code to prove the account is theirs.",
+          "password_reset_validation": "The person enters the code they were sent.",
+          "password_reset_choice": "The person chooses the password the account signs in with from now on."
+        },
+        "status": {
+          "values": {
+            "completed": "completed",
+            "current": "current",
+            "pending": "pending"
+          }
+        }
+      },
       "status": {
         "help": "A session is one person's trip through this server's own pages — signing in for an application, enrolling a second factor, confirming an action. An ongoing one is still in flight; completed, cancelled, failed and expired are what it ended as, and an expired one is a trip the person simply stopped. See {link} for details.",
         "helpLinkText": "session state documentation",
@@ -246,7 +246,7 @@
         "help": "Who the session has identified, which is nobody until the person has authenticated. One creating the account it will belong to reads as signing up, and one that has identified nobody at all carries a dash."
       },
       "currentStep": {
-        "help": "A session takes the person through steps, one page each, in an order its type of flow sets and the server may extend while it runs. A row names the step the person stands on, and none once the session ended. Filtering by a step keeps every session carrying it, whether the person passed it, stands on it or has it still ahead. See {link} for details.",
+        "help": "A session takes the person through steps, one page each, in an order its type of flow sets and the server may extend while it runs. A row names the step the person stands on, or stalled on where the session expired, and none once it completed, failed or was cancelled. Filtering by a step keeps every session carrying it, whether the person passed it, stands on it or has it still ahead. See {link} for details.",
         "helpLinkText": "interactive flow documentation",
         "helpLinkUrl": "https://sympauthy.github.io/functional/interactive_flow.html#how-the-flow-progresses"
       },
@@ -322,6 +322,9 @@
         },
         "challengeable_methods": {
           "label": "Methods it can challenge"
+        },
+        "user_id": {
+          "label": "User"
         },
         "primary_credential_proven_at": {
           "label": "Primary credential proven at"
@@ -1041,7 +1044,7 @@
       "title": "Steps",
       "summary": "What the session is for, the steps it goes through, and how far it got.",
       "about": "About steps",
-      "help": "A session runs one type of flow — signing in for a client, setting up a second factor, linking a provider — and takes the person through it in steps, one page each. The first card is what the type holds, then one card per step, in the order the session goes through them, with what the session holds for each. See {link} for details.",
+      "help": "A session runs one type of flow — signing in for a client, setting up a second factor, linking a provider — and takes the person through it in steps, one page each. The view shows what the session holds for its type, and for each step in the order the session goes through them, with how far it got. See {link} for details.",
       "helpLinkText": "interactive flow documentation",
       "helpLinkUrl": "https://sympauthy.github.io/functional/interactive_flow.html",
       "noDebugInformation": "This step has nothing to say about the session.",

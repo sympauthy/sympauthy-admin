@@ -65,6 +65,8 @@ const steps = computed(() =>
       :description="flowType.description"
       :entries="flowType.entries"
     />
+    <!-- Keyed by position: the server may list a step twice in one session, and a progress entry
+         has no identifier of its own. -->
     <SessionDebugPanel
       v-for="(step, stepIndex) in steps"
       :key="stepIndex"

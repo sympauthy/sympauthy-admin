@@ -8,7 +8,7 @@ import { translateMessageOr } from '@/shared/i18n'
  * A type added on the server before the panel knows about it still renders, under its wire value.
  */
 export function flowTypeLabel(flowType: string): string {
-  return translateMessageOr(`terms.interactiveFlowType.values.${flowType}`, flowType)
+  return translateMessageOr(`terms.interactiveFlowSession.flowType.values.${flowType}`, flowType)
 }
 
 /**
@@ -16,5 +16,8 @@ export function flowTypeLabel(flowType: string): string {
  * the panel does not know yet has none.
  */
 export function flowTypeDescription(flowType: string): string | undefined {
-  return translateMessageOr(`terms.interactiveFlowType.valuesHelp.${flowType}`, '') || undefined
+  return (
+    translateMessageOr(`terms.interactiveFlowSession.flowType.valuesHelp.${flowType}`, '') ||
+    undefined
+  )
 }

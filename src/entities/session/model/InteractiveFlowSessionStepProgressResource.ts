@@ -42,5 +42,5 @@ export function stepProgressColor(status: string): 'green' | 'blue' | 'gray' {
 }
 
 export function stepProgressLabel(status: string): string {
-  return translateMessageOr(`terms.interactiveFlowStep.status.values.${status}`, status)
+  return translateMessageOr(`terms.interactiveFlowSession.step.status.values.${status}`, status)
 }

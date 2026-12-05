@@ -294,6 +294,9 @@ export function makeRouter() {
             meta: { requiresAuth: true },
             beforeEnter: (to) => useIsPhone().value || { name: 'sessionSteps', params: to.params }
           },
+          // The view was named purposes before the server read a session as a type and its steps,
+          // and a link kept from then still opens it.
+          { path: 'purposes', redirect: { name: 'sessionSteps' } },
           {
             path: 'steps',
             name: 'sessionSteps',

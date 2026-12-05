@@ -1,33 +1,42 @@
 <script lang="ts" setup>
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CheckIcon, MinusIcon } from '@heroicons/vue/20/solid'
 import { ScopeTag, ScopeTypeLegend } from '@/entities/scope'
 import { SaCard, SaDefinitionRow, SaEmptyValue, SaTag } from '@sympauthy/design'
+import { RecordLink } from '@/shared/ui'
 import type { DebugEntries } from '../model/debugEntries'
 
 /**
  * One card of the session's record: the type of flow it runs, or one of its steps, named and
  * explained, and what the session holds for it.
  */
-defineProps<{
-  label: string
-  description?: string
-  entries: DebugEntries
-  /** Said where the card holds no entry. Undefined draws the card as its heading alone. */
-  emptyText?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    label: string
+    description?: string
+    entries: DebugEntries
+    /** Said where the card holds no entry. Undefined draws the card as its heading alone. */
+    emptyText?: string
+  }>(),
+  {
+    description: undefined,
+    emptyText: undefined
+  }
+)
 
 const { t } = useI18n()
+
+const holdsNoEntry = computed(
+  () => props.entries.rows.length === 0 && props.entries.checks.length === 0
+)
 </script>
 
 <template>
   <SaCard :padded="false">
     <div
       class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6"
-      :class="{
-        'border-b border-gray-200':
-          entries.rows.length > 0 || entries.checks.length > 0 || emptyText
-      }"
+      :class="{ 'border-b border-gray-200': !holdsNoEntry || emptyText }"
     >
       <div class="min-w-0">
         <h2 class="text-lg font-semibold text-gray-900">{{ label }}</h2>
@@ -41,7 +50,7 @@ const { t } = useI18n()
       </div>
     </div>
 
-    <template v-if="entries.rows.length === 0 && entries.checks.length === 0">
+    <template v-if="holdsNoEntry">
       <p v-if="emptyText" class="px-4 py-3 text-sm text-gray-500 sm:px-6">
         {{ emptyText }}
       </p>
@@ -80,6 +89,13 @@ const { t } = useI18n()
           <div v-else-if="row.value.kind === 'tags'" class="flex flex-wrap gap-1">
             <SaTag v-for="tag in row.value.tags" :key="tag" color="gray">{{ tag }}</SaTag>
           </div>
+          <RecordLink
+            v-else-if="row.value.kind === 'link'"
+            truncate
+            mono
+            :name="row.value.text"
+            :to="row.value.to"
+          />
           <time v-else-if="row.value.kind === 'date'" :datetime="row.value.datetime">
             {{ row.value.text }}
           </time>

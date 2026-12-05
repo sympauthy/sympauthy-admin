@@ -7,7 +7,7 @@ import { translateMessageOr } from '@/shared/i18n'
  * A step added on the server before the panel knows about it still renders, under its wire value.
  */
 export function stepLabel(step: string): string {
-  return translateMessageOr(`terms.interactiveFlowStep.values.${step}`, step)
+  return translateMessageOr(`terms.interactiveFlowSession.step.values.${step}`, step)
 }
 
 /**
@@ -15,5 +15,5 @@ export function stepLabel(step: string): string {
  * step the panel does not know yet has none.
  */
 export function stepDescription(step: string): string | undefined {
-  return translateMessageOr(`terms.interactiveFlowStep.valuesHelp.${step}`, '') || undefined
+  return translateMessageOr(`terms.interactiveFlowSession.step.valuesHelp.${step}`, '') || undefined
 }

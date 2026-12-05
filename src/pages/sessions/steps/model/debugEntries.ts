@@ -66,9 +66,17 @@ const MONO_CODES = new Set([
   'redirect_uri',
   'target_provider_id',
   'target_subject',
-  'authorizing_provider_id',
-  'code_sent_to_user_id'
+  'authorizing_provider_id'
 ])
+
+/**
+ * The codes whose value names a record with a screen of its own, read as a link to it: the account a
+ * password reset code was sent for, and the one a re-authentication proves.
+ */
+const LINK_CODES: Record<string, { name: string; param: string }> = {
+  code_sent_to_user_id: { name: 'userDetail', param: 'userId' },
+  user_id: { name: 'userDetail', param: 'userId' }
+}
 
 /** How a row's value is drawn. */
 export type DebugRowValue =
@@ -77,6 +85,7 @@ export type DebugRowValue =
   | { kind: 'tags'; tags: string[] }
   | { kind: 'date'; datetime: string; text: string }
   | { kind: 'text'; text: string; mono: boolean }
+  | { kind: 'link'; text: string; to: { name: string; params: Record<string, string> } }
 
 export interface DebugRow {
   code: string
@@ -109,7 +118,8 @@ export interface DebugEntries {
  * publish, and the invitation it named, where it named one.
  *
  * The order is the server's. An entry another one reads as its caption or its detail is not drawn
- * twice, and neither is a client the session's summary already names.
+ * twice, and neither is a client the session's summary already names — a session naming none keeps
+ * its empty client entry, which is what says nobody named one.
  */
 export function debugEntries(
   debug: InteractiveFlowSessionDebugInformationResource[],
@@ -121,7 +131,9 @@ export function debugEntries(
 
   for (const information of debug) {
     const { code } = information
-    if (FOLDED_CODES.has(code) || (code === 'client_id' && information.value === sessionClientId)) {
+    const namesSessionClient =
+      code === 'client_id' && sessionClientId != null && information.value === sessionClientId
+    if (FOLDED_CODES.has(code) || namesSessionClient) {
       continue
     }
 
@@ -187,6 +199,10 @@ function rowValue(
   }
   if (type === 'date' && typeof value === 'string') {
     return { kind: 'date', datetime: isoDateTime(value), text: formatDateTime(value) }
+  }
+  if (typeof value === 'string' && LINK_CODES[code]) {
+    const { name, param } = LINK_CODES[code]
+    return { kind: 'link', text: value, to: { name, params: { [param]: value } } }
   }
   if (typeof value === 'string') {
     return {
