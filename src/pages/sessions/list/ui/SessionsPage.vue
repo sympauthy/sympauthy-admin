@@ -5,7 +5,8 @@ import {
   InteractiveFlowSessionApi,
   interactiveFlowSessionStatusColor,
   interactiveFlowSessionStatusLabel,
-  purposeLabel,
+  flowTypeLabel,
+  stepLabel,
   type InteractiveFlowSessionListResource,
   type InteractiveFlowSessionSummaryResource
 } from '@/entities/session'
@@ -39,8 +40,8 @@ onMounted(async () => {
     <template #header>
       <SaTableHeader
         :sorting="sessions.sort"
-        field="purpose"
-        :filtered="sessions.filters.isFiltered('purpose')"
+        field="flow_type"
+        :filtered="sessions.filters.isFiltered('flow_type')"
       >
         {{ t('pages.sessions.session') }}
       </SaTableHeader>
@@ -53,6 +54,18 @@ onMounted(async () => {
         {{ t('pages.sessions.status') }}
         <template #help>
           <DocHelpTooltip term="terms.interactiveFlowSession.status" />
+        </template>
+      </SaTableHeader>
+      <!-- Filtering by a step keeps every session carrying it, whether the person passed it, stands
+           on it or has it still ahead, while the cell names only the one it stands on. -->
+      <SaTableHeader
+        :sorting="sessions.sort"
+        field="step"
+        :filtered="sessions.filters.isFiltered('step')"
+      >
+        {{ t('pages.sessions.step') }}
+        <template #help>
+          <DocHelpTooltip term="terms.interactiveFlowSession.currentStep" />
         </template>
       </SaTableHeader>
       <SaTableHeader>
@@ -80,7 +93,7 @@ onMounted(async () => {
       <tr v-for="session in sessions.items" :key="session.id">
         <SaTableCell primary truncate>
           <TableRecord
-            :name="purposeLabel(session.initiating_purpose)"
+            :name="flowTypeLabel(session.flow_type)"
             :detail="session.id"
             :to="{ name: 'sessionDetail', params: { sessionId: session.id } }"
           />
@@ -90,11 +103,19 @@ onMounted(async () => {
             {{ interactiveFlowSessionStatusLabel(session.status) }}
           </SaTag>
         </SaTableCell>
-        <!-- A phone reads the user and the client each on a line of its own, under the status, as the
-             grant list does: left to wrap, a row's lines would depend on how long its user's
-             identifier is, and a row without one would read differently. The package ends that
-             phone's first line with a break that the row's gap falls on both sides of, so each line
-             after it adds that gap again to read evenly spaced. -->
+        <!-- A phone reads the step, the user and the client each on a line of its own, under the
+             status, as the grant list does: left to wrap, a row's lines would depend on how long
+             its user's identifier is, and a row without one would read differently. The package
+             ends that phone's first line with a break that the row's gap falls on both sides of, so
+             each line after it adds that gap again to read evenly spaced. -->
+        <SaTableCell
+          :label="t('pages.sessions.step')"
+          truncate
+          class="max-sm:mt-1 max-sm:basis-full"
+        >
+          <template v-if="session.current_step">{{ stepLabel(session.current_step) }}</template>
+          <SaEmptyValue v-else />
+        </SaTableCell>
         <SaTableCell
           :label="t('pages.sessions.user')"
           truncate

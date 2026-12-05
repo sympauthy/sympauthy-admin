@@ -15,8 +15,8 @@ import { translateMessageOr } from '@/shared/i18n'
 export type InteractiveFlowSessionSummaryResource = {
   id: string
   status: string
-  initiating_purpose: string
-  current_purpose?: string | null
+  flow_type: string
+  current_step?: string | null
   client?: ClientReferenceResource | null
   signed_up: boolean
   user?: UserResource | null
@@ -36,10 +36,10 @@ export const interactiveFlowSessionSummaryResourceSchema: JSONSchemaType<Interac
       status: {
         type: 'string'
       },
-      initiating_purpose: {
+      flow_type: {
         type: 'string'
       },
-      current_purpose: {
+      current_step: {
         type: 'string',
         nullable: true
       },
@@ -69,14 +69,7 @@ export const interactiveFlowSessionSummaryResourceSchema: JSONSchemaType<Interac
         type: 'string'
       }
     },
-    required: [
-      'id',
-      'status',
-      'initiating_purpose',
-      'signed_up',
-      'session_date',
-      'expiration_date'
-    ],
+    required: ['id', 'status', 'flow_type', 'signed_up', 'session_date', 'expiration_date'],
     additionalProperties: true
   }
 

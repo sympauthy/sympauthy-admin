@@ -164,9 +164,9 @@ one person's grants apart by what each holds, and copies a grant's identifier fr
 **A record with no screen is named by its value alone,** and `mono` where that is an identifier.
 
 **A record is named by what an operator would call it.** An account by its first identifier and a
-session by its purpose, each with its identifier under it. A row of identifiers alone has nothing to
-tell apart at a glance. A grant is named by the account it was opened for, or by its client where it
-names none, since that is what an operator looks one up by.
+session by its type of flow, each with its identifier under it. A row of identifiers alone has
+nothing to tell apart at a glance. A grant is named by the account it was opened for, or by its
+client where it names none, since that is what an operator looks one up by.
 
 **A client is named by the display name the configuration gives it, and by its identifier where it
 gives none,** wherever the panel shows one. `ClientLink` draws it in a field or a column,

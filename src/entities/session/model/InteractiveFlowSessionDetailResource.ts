@@ -5,12 +5,17 @@ import {
   clientReferenceResourceSchema
 } from '@/entities/client/@x/session'
 import {
-  type InteractiveFlowSessionPurposeProgressResource,
-  interactiveFlowSessionPurposeProgressResourceSchema
-} from '@/entities/session/model/InteractiveFlowSessionPurposeProgressResource'
+  type InteractiveFlowSessionDebugInformationResource,
+  interactiveFlowSessionDebugInformationResourceSchema
+} from '@/entities/session/model/InteractiveFlowSessionDebugInformationResource'
+import {
+  type InteractiveFlowSessionStepProgressResource,
+  interactiveFlowSessionStepProgressResourceSchema
+} from '@/entities/session/model/InteractiveFlowSessionStepProgressResource'
 
 /**
- * One interactive flow session, every purpose it carries and where each one stands.
+ * One interactive flow session: the type of flow it runs and what that type holds, then every step
+ * it goes through, in order, and where each one stands.
  *
  * A failure is published twice over: the identifiers are the message keys themselves, which is what
  * an operator greps the server for and what a caller may branch on, and beside each one is the
@@ -21,7 +26,7 @@ import {
 export type InteractiveFlowSessionDetailResource = {
   id: string
   status: string
-  initiating_purpose: string
+  flow_type: string
   client?: ClientReferenceResource | null
   flow_id?: string | null
   user?: UserResource | null
@@ -33,7 +38,8 @@ export type InteractiveFlowSessionDetailResource = {
   error_description_id?: string | null
   error_description?: string | null
   error_values?: Record<string, string> | null
-  purposes: InteractiveFlowSessionPurposeProgressResource[]
+  debug: InteractiveFlowSessionDebugInformationResource[]
+  steps: InteractiveFlowSessionStepProgressResource[]
 }
 
 export const interactiveFlowSessionDetailResourceSchema: JSONSchemaType<InteractiveFlowSessionDetailResource> =
@@ -46,7 +52,7 @@ export const interactiveFlowSessionDetailResourceSchema: JSONSchemaType<Interact
       status: {
         type: 'string'
       },
-      initiating_purpose: {
+      flow_type: {
         type: 'string'
       },
       client: {
@@ -94,19 +100,24 @@ export const interactiveFlowSessionDetailResourceSchema: JSONSchemaType<Interact
         required: [],
         nullable: true
       },
-      purposes: {
+      debug: {
         type: 'array',
-        items: { ...interactiveFlowSessionPurposeProgressResourceSchema }
+        items: { ...interactiveFlowSessionDebugInformationResourceSchema }
+      },
+      steps: {
+        type: 'array',
+        items: { ...interactiveFlowSessionStepProgressResourceSchema }
       }
     },
     required: [
       'id',
       'status',
-      'initiating_purpose',
+      'flow_type',
       'signed_up',
       'session_date',
       'expiration_date',
-      'purposes'
+      'debug',
+      'steps'
     ],
     additionalProperties: true
   }

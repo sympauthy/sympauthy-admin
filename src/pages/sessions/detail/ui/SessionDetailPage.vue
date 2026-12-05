@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import {
   interactiveFlowSessionCarriesFailure,
   interactiveFlowSessionEndedInFailure,
-  purposeLabel,
+  flowTypeLabel,
   useInteractiveFlowSessionDetailStore
 } from '@/entities/session'
 import { formatDateTime, useBreadcrumb, useIsPhone } from '@/shared/lib'
@@ -47,11 +47,11 @@ function onAction(key: string) {
   }
 }
 
-// The route opens the purposes on a wider screen, and this does the same for a phone turned or a
+// The route opens the steps on a wider screen, and this does the same for a phone turned or a
 // window widened while the list of views is open.
 watch([isPhone, isOverview], ([phone, overview]) => {
   if (!phone && overview) {
-    router.replace({ name: 'sessionPurposes', params: route.params })
+    router.replace({ name: 'sessionSteps', params: route.params })
   }
 })
 
@@ -61,16 +61,16 @@ async function load(id: string) {
   if (!store.session) {
     return
   }
-  // A session is named as its row in the list is, by what it was started for, and told from the
-  // others started for the same by when it started. The user it identified is in the summary.
+  // A session is named as its row in the list is, by the type of flow it runs, and told from the
+  // others running the same by when it started. The user it identified is in the summary.
   setLabel(
     t('pages.sessionDetail.label', {
-      purpose: purposeLabel(store.session.initiating_purpose),
+      flowType: flowTypeLabel(store.session.flow_type),
       started: formatDateTime(store.session.session_date)
     })
   )
 
-  // From sm: the record's route falls back to the purposes, which every session has, and it does so
+  // From sm: the record's route falls back to the steps, which every session has, and it does so
   // before the session has been read. Once it has, one that ended in a failure is moved on to the
   // tab its strip opens with, so the question it was opened with is answered without a click. A
   // phone lands on the list of views, which names the failure first. Only that
@@ -78,7 +78,7 @@ async function load(id: string) {
   // one stays there — and only while the session read is still the one on screen.
   //
   // A session the status puts in the failure set but that recorded none of it is left on the
-  // purposes: the tab is still offered, but landing on it answers the question with nothing.
+  // steps: the tab is still offered, but landing on it answers the question with nothing.
   if (
     interactiveFlowSessionEndedInFailure(store.session.status) &&
     interactiveFlowSessionCarriesFailure(store.session) &&
@@ -124,7 +124,7 @@ onMounted(() => load(sessionId.value))
       />
       <RecordTabs v-if="!isPhone" :tabs="views" :label="t('pages.sessionDetail.views')" />
       <!-- From sm: the tab fills what the summary and the strip leave, so its table scrolls rather
-           than the page, and the purposes scroll inside the same box. A phone's view is a screen of
+           than the page, and the steps scroll inside the same box. A phone's view is a screen of
            its own, which the page scrolls. -->
       <div class="min-h-0 flex-1 sm:overflow-y-auto">
         <RouterView />
