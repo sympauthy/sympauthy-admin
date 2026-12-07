@@ -1,8 +1,9 @@
 import type { JSONSchemaType } from 'ajv'
 
-export type ClientAuthorizationWebhookResource = {
+export type ClientReceiverResource = {
+  id: string
   url: string
-  on_failure: string
+  callbacks: string[]
 }
 
 export type ClientDetailResource = {
@@ -17,19 +18,23 @@ export type ClientDetailResource = {
   allowed_return_uris: string[]
   allowed_grant_types: string[]
   authorization_flow_id?: string | null
-  authorization_webhook?: ClientAuthorizationWebhookResource | null
+  receivers: ClientReceiverResource[]
+  on_failure?: string | null
 }
 
-const clientAuthorizationWebhookResourceSchema: JSONSchemaType<ClientAuthorizationWebhookResource> =
-  {
-    type: 'object',
-    properties: {
-      url: { type: 'string' },
-      on_failure: { type: 'string' }
-    },
-    required: ['url', 'on_failure'],
-    additionalProperties: true
-  }
+export const clientReceiverResourceSchema: JSONSchemaType<ClientReceiverResource> = {
+  type: 'object',
+  properties: {
+    id: { type: 'string' },
+    url: { type: 'string' },
+    callbacks: {
+      type: 'array',
+      items: { type: 'string' }
+    }
+  },
+  required: ['id', 'url', 'callbacks'],
+  additionalProperties: true
+}
 
 export const clientDetailResourceSchema: JSONSchemaType<ClientDetailResource> = {
   type: 'object',
@@ -77,8 +82,12 @@ export const clientDetailResourceSchema: JSONSchemaType<ClientDetailResource> = 
       type: 'string',
       nullable: true
     },
-    authorization_webhook: {
-      ...clientAuthorizationWebhookResourceSchema,
+    receivers: {
+      type: 'array',
+      items: clientReceiverResourceSchema
+    },
+    on_failure: {
+      type: 'string',
       nullable: true
     }
   },
@@ -88,7 +97,8 @@ export const clientDetailResourceSchema: JSONSchemaType<ClientDetailResource> = 
     'audience_id',
     'default_scopes',
     'allowed_return_uris',
-    'allowed_grant_types'
+    'allowed_grant_types',
+    'receivers'
   ],
   additionalProperties: true
 }
@@ -125,4 +135,26 @@ export function clientReturnUris(client: ClientDetailResource): string[] {
   return client.return_uri
     ? [client.return_uri, ...client.allowed_return_uris]
     : client.allowed_return_uris
+}
+
+/**
+ * What `client`'s authorizations do when `receiver` cannot answer them: the client's own policy, on
+ * the receiver its `authorization` callback goes to, and nothing on any other.
+ *
+ * The policy is the client's rather than the receiver's, so two clients sharing a receiver may answer
+ * this differently.
+ */
+export function clientReceiverOnFailure(
+  client: ClientDetailResource,
+  receiver: ClientReceiverResource
+): string | null {
+  return receiver.callbacks.includes('authorization') ? (client.on_failure ?? null) : null
+}
+
+/**
+ * The tag an on-failure policy is drawn in: red where the client's authorizations are denied, and
+ * yellow where they fall back on the deployment's granting rules.
+ */
+export function clientOnFailureColor(onFailure: string): 'red' | 'yellow' {
+  return onFailure === 'deny_all' ? 'red' : 'yellow'
 }

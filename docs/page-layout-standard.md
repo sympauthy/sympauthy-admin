@@ -224,6 +224,7 @@ when the identifier changes and not when the tab does.
 | --- | --- |
 | fields of one record | a `SaDefinitionList` of `SaDefinitionRow`s |
 | a list of one kind of value | a `SaTable` without its `#header`, which the section's title names |
+| a list of things with no screen, each holding several values | a `SaTable` whose `#header` names each value |
 
 **A scope is a `ScopeTag` wherever it is listed, and a section listing scopes says what each look
 means.** A scope's name does not tell a consentable scope from a grantable one, so its tag is all
