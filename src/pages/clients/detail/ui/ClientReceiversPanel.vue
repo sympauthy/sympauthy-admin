@@ -1,13 +1,21 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { SaDetailSection, SaTable, SaTableCell, SaTableHeader, SaTag } from '@sympauthy/design'
+import {
+  SaDetailSection,
+  SaEmptyValue,
+  SaTable,
+  SaTableCell,
+  SaTableHeader,
+  SaTag
+} from '@sympauthy/design'
 import { DocHelpTooltip } from '@/shared/ui'
 import {
   clientOnFailureColor,
   clientReceiverOnFailure,
   type ClientDetailResource
 } from '@/entities/client'
+import ConfigurationValueTags from './ConfigurationValueTags.vue'
 
 const props = defineProps<{
   client: ClientDetailResource
@@ -38,7 +46,7 @@ const rows = computed(() =>
           </template>
         </SaTableHeader>
         <SaTableHeader>{{ t('pages.clientDetail.receiverUrl') }}</SaTableHeader>
-        <SaTableHeader fit>{{ t('pages.clientDetail.receiverCallbacks') }}</SaTableHeader>
+        <SaTableHeader>{{ t('pages.clientDetail.receiverCallbacks') }}</SaTableHeader>
         <SaTableHeader fit>
           {{ t('pages.clientDetail.onFailure.label') }}
           <template #help>
@@ -48,27 +56,22 @@ const rows = computed(() =>
       </template>
       <template #rows>
         <tr v-for="{ receiver, onFailure } in rows" :key="receiver.id">
-          <SaTableCell primary truncate mono>{{ receiver.id }}</SaTableCell>
+          <SaTableCell primary truncate mono>
+            <span :title="receiver.id">{{ receiver.id }}</span>
+          </SaTableCell>
           <SaTableCell :label="t('pages.clientDetail.receiverUrl')" truncate mono>
             <span :title="receiver.url">{{ receiver.url }}</span>
           </SaTableCell>
-          <SaTableCell :label="t('pages.clientDetail.receiverCallbacks')" fit>
-            <!-- The server's own names, as the grant types above are. -->
-            <div class="flex flex-wrap gap-1">
-              <SaTag
-                v-for="callback in receiver.callbacks"
-                :key="callback"
-                color="gray"
-                class="font-mono"
-              >
-                {{ callback }}
-              </SaTag>
-            </div>
+          <!-- Capped as the id and the URL are, so the three share the width; the tags wrap inside. -->
+          <SaTableCell :label="t('pages.clientDetail.receiverCallbacks')" truncate>
+            <ConfigurationValueTags :values="receiver.callbacks" />
           </SaTableCell>
           <SaTableCell :label="t('pages.clientDetail.onFailure.label')" fit>
+            <!-- A value of the configuration, so drawn as the API spells it, as the i18n standard has it. -->
             <SaTag v-if="onFailure" :color="clientOnFailureColor(onFailure)">
               {{ onFailure }}
             </SaTag>
+            <SaEmptyValue v-else />
           </SaTableCell>
         </tr>
       </template>

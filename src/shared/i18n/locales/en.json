@@ -546,8 +546,8 @@
       "receiver": {
         "label": "Receiver",
         "help": "A receiver is a service of yours this server sends a client's callbacks to, declared once in the configuration and shared by every client referencing it. The one receiving authorization is asked which scopes to grant, before this deployment's own granting rules run. See {link} for details.",
-        "helpLinkText": "authorization webhook documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/technical/authorization_webhook.html"
+        "helpLinkText": "receivers documentation",
+        "helpLinkUrl": "https://sympauthy.github.io/functional/client.html#receivers"
       },
       "receiverUrl": "URL",
       "receiverCallbacks": "Callbacks",

@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n'
-import { SaDefinitionList, SaDefinitionRow, SaDetailSection, SaTag } from '@sympauthy/design'
+import { SaDefinitionList, SaDefinitionRow, SaDetailSection } from '@sympauthy/design'
 import { DocHelpTooltip } from '@/shared/ui'
 import type { ClientDetailResource } from '@/entities/client'
+import ConfigurationValueTags from './ConfigurationValueTags.vue'
 
 defineProps<{
   client: ClientDetailResource
@@ -22,18 +23,8 @@ const { t } = useI18n()
             {{ t('pages.clientDetail.grantTypes.detail') }}
           </span>
         </template>
-        <!-- The protocol's own names, which the help explains one by one, rather than a
-             classification a colour would stand for. -->
-        <div class="flex flex-wrap gap-1">
-          <SaTag
-            v-for="grantType in client.allowed_grant_types"
-            :key="grantType"
-            color="gray"
-            class="font-mono"
-          >
-            {{ grantType }}
-          </SaTag>
-        </div>
+        <!-- The protocol's own names, which the help explains one by one. -->
+        <ConfigurationValueTags :values="client.allowed_grant_types" />
       </SaDefinitionRow>
     </SaDefinitionList>
   </SaDetailSection>

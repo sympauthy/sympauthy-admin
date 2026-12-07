@@ -48,6 +48,10 @@ page's labels.
 claim, the status of a session, the type of an interactive flow: the key is the value the API
 sent, so a component translates without a mapping of its own.
 
+**A value an operator writes in the configuration is shown as the API spells it, untranslated.** A
+grant type, a receiver's callback, a client's on-failure policy: the operator matches it against
+the file, so the help beside it explains each value instead.
+
 **The `values` segment is what keeps a set's own keys off its values.** The `label` a column is read
 under, the `help` explaining it and a set nested beside it all sit on the set itself, and nothing
 there can be mistaken for a value the server might send.

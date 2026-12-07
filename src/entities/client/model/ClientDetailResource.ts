@@ -22,7 +22,7 @@ export type ClientDetailResource = {
   on_failure?: string | null
 }
 
-const clientReceiverResourceSchema: JSONSchemaType<ClientReceiverResource> = {
+export const clientReceiverResourceSchema: JSONSchemaType<ClientReceiverResource> = {
   type: 'object',
   properties: {
     id: { type: 'string' },
