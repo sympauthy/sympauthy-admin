@@ -18,6 +18,7 @@ import ClientScopesPanel from './ClientScopesPanel.vue'
 import ClientRedirectUrisPanel from './ClientRedirectUrisPanel.vue'
 import ClientReturnUrisPanel from './ClientReturnUrisPanel.vue'
 import ClientAuthorizationPanel from './ClientAuthorizationPanel.vue'
+import ClientReceiversPanel from './ClientReceiversPanel.vue'
 import { SaAlert, SaCard, SaLoadingState, SaPageActions } from '@sympauthy/design'
 
 const { t } = useI18n()
@@ -101,6 +102,7 @@ onMounted(async () => {
       </SaPageActions>
       <ClientSummaryPanel :client="client" />
       <ClientAuthorizationPanel :client="client" />
+      <ClientReceiversPanel :client="client" />
       <ClientScopesPanel :client="client" :scopes="scopes" />
       <ClientRedirectUrisPanel :client="client" />
       <ClientReturnUrisPanel :client="client" />

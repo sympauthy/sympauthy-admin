@@ -35,24 +35,6 @@ const { t } = useI18n()
           </SaTag>
         </div>
       </SaDefinitionRow>
-      <template v-if="client.authorization_webhook">
-        <SaDefinitionRow mono>
-          <template #label>
-            {{ t('pages.clientDetail.webhookUrl.label') }}
-            <DocHelpTooltip term="pages.clientDetail.webhookUrl" />
-          </template>
-          {{ client.authorization_webhook.url }}
-        </SaDefinitionRow>
-        <SaDefinitionRow>
-          <template #label>
-            {{ t('pages.clientDetail.webhookOnFailure.label') }}
-            <DocHelpTooltip term="pages.clientDetail.webhookOnFailure" />
-          </template>
-          <SaTag :color="client.authorization_webhook.on_failure === 'deny_all' ? 'red' : 'yellow'">
-            {{ client.authorization_webhook.on_failure }}
-          </SaTag>
-        </SaDefinitionRow>
-      </template>
     </SaDefinitionList>
   </SaDetailSection>
 </template>

@@ -542,15 +542,19 @@
       "noReturnUris": "No return URI configured, so no MFA enrollment or provider link can be started for this client.",
       "authorization": "Authorization",
       "authorizationFlow": "Flow",
-      "webhookUrl": {
-        "label": "Webhook URL",
-        "help": "An authorization webhook is a service of yours this server asks which scopes to grant, before its own granting rules run. A client with none configured is answered by those rules alone. See {link} for details.",
+      "receivers": "Receivers",
+      "receiver": {
+        "label": "Receiver",
+        "help": "A receiver is a service of yours this server sends a client's callbacks to, declared once in the configuration and shared by every client referencing it. The one receiving authorization is asked which scopes to grant, before this deployment's own granting rules run. See {link} for details.",
         "helpLinkText": "authorization webhook documentation",
         "helpLinkUrl": "https://sympauthy.github.io/technical/authorization_webhook.html"
       },
-      "webhookOnFailure": {
+      "receiverUrl": "URL",
+      "receiverCallbacks": "Callbacks",
+      "noReceivers": "This client references no receiver, so its authorizations are answered by this deployment's granting rules alone.",
+      "onFailure": {
         "label": "On failure",
-        "help": "What this server does when the call does not answer — a timeout, an error, a host that is down. deny_all denies every scope the request asked for; fallback_to_rules applies this deployment's granting rules as though no webhook were configured. See {link} for details.",
+        "help": "What this client's authorizations do when the receiver of authorization does not answer — a timeout, an error, a host that is down. It is the client's own, so two clients sharing a receiver may differ. deny_all denies every scope the request asked for; fallback_to_rules applies this deployment's granting rules as though no receiver were referenced. See {link} for details.",
         "helpLinkText": "failure behaviour documentation",
         "helpLinkUrl": "https://sympauthy.github.io/technical/authorization_webhook.html#failure-behavior"
       },
