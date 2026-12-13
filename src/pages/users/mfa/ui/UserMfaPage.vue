@@ -36,13 +36,21 @@ const actions = computed<ActionItem[]>(() => [
   }
 ])
 
-const removeTargetMfaId = ref<string | null>(null)
+// The method itself rather than its id, since removing a passkey also revokes the grants it signed
+// in to, which the confirmation has to say.
+const removeTarget = ref<UserMfaMethodResource | null>(null)
+
+const removeDescription = computed(() =>
+  removeTarget.value?.type === 'passkey'
+    ? t('pages.userMfa.removePasskeyDescription')
+    : t('pages.userMfa.removeDescription')
+)
 
 // The list is read again at the page it is displaying rather than from the first, so removing the
 // last enrolment of a page does not send the operator back to the top of the list.
 async function confirmRemove() {
-  if (removeTargetMfaId.value) {
-    const response = await api.revokeMfaMethod(userId.value, removeTargetMfaId.value)
+  if (removeTarget.value) {
+    const response = await api.revokeMfaMethod(userId.value, removeTarget.value.mfa_id)
 
     if (isSuccess(response)) {
       await mfaMethods.fetch(mfaMethods.page)
@@ -50,7 +58,7 @@ async function confirmRemove() {
       mfaMethods.error = getErrorMessage(response)
     }
   }
-  removeTargetMfaId.value = null
+  removeTarget.value = null
 }
 
 // The shell above this route nulls the record before re-reading it, which unmounts this tab and
@@ -102,7 +110,7 @@ onMounted(async () => {
           <ActionsDropdown
             :record="userMfaMethodTypeLabel(method.type)"
             :actions="actions"
-            @action="removeTargetMfaId = method.mfa_id"
+            @action="removeTarget = method"
           />
         </SaTableActions>
       </tr>
@@ -114,16 +122,16 @@ onMounted(async () => {
   </CollectionPage>
 
   <SaConfirmDialog
-    :open="removeTargetMfaId !== null"
+    :open="removeTarget !== null"
     :confirm-label="t('pages.userMfa.removeConfirm')"
     @confirm="confirmRemove"
-    @cancel="removeTargetMfaId = null"
+    @cancel="removeTarget = null"
   >
     <template #title>
       {{ t('pages.userMfa.removeTitle') }}
     </template>
     <p class="text-sm text-gray-600">
-      {{ t('pages.userMfa.removeDescription') }}
+      {{ removeDescription }}
     </p>
   </SaConfirmDialog>
 </template>

@@ -107,7 +107,8 @@
       },
       "mfaType": {
         "values": {
-          "totp": "Authenticator app"
+          "totp": "Authenticator app",
+          "passkey": "Passkey"
         }
       }
     },
@@ -198,8 +199,10 @@
           "claims_validation": "Validating claims",
           "mfa_enrollment": "Picking a second factor to set up",
           "totp_enrollment": "Setting up an authenticator app",
+          "passkey_enrollment": "Setting up a passkey",
           "mfa_challenge": "Picking a second factor to check",
           "totp_challenge": "Checking an authenticator app code",
+          "passkey_challenge": "Checking a passkey",
           "reauthentication": "Proving the account again",
           "link_provider": "Linking a provider",
           "password_reset": "Asking to reset a forgotten password",
@@ -208,14 +211,16 @@
         },
         "valuesHelp": {
           "confirm": "The person is asked to approve an action a client or an administrator started on their behalf.",
-          "sign_in": "The person proves who they are, with a password or through a third-party provider.",
+          "sign_in": "The person proves who they are, with a password, through a third-party provider, or with a passkey, which proves their second factor too.",
           "sign_up": "The person creates the account the session goes on with, or signs in to one that already exists.",
           "claims": "The person gives the claims the account does not hold yet and the flow asks for.",
           "claims_validation": "The person enters the code sent to an email address or a phone number they gave, proving it is theirs.",
-          "mfa_enrollment": "The person picks which second factor to set up, where more than one is offered or setting one up is optional.",
+          "mfa_enrollment": "The person picks which second factor to set up, where more than one is offered or setting one up is optional. Once one is set up, they are offered the other once, and may skip it.",
           "totp_enrollment": "The person adds the account to an authenticator app and enters the first code it shows.",
+          "passkey_enrollment": "The person creates a passkey for the account on their device, unlocking it with a fingerprint, their face or a PIN.",
           "mfa_challenge": "The person picks which of their second factors to prove, where more than one is enrolled.",
           "totp_challenge": "The person enters the code their authenticator app shows.",
+          "passkey_challenge": "The person unlocks one of the account's passkeys on their device.",
           "reauthentication": "The person proves their primary credential again before a sensitive action goes on.",
           "link_provider": "The person signs in to the third-party provider, which is then linked to their account.",
           "password_reset": "The person asks to reset a password they forgot, and is sent a code to prove the account is theirs.",
@@ -315,13 +320,25 @@
           "label": "Confirmed at"
         },
         "enrolled_methods": {
-          "label": "Enrolled methods"
+          "label": "Enrolled methods",
+          "values": {
+            "totp": "Authenticator app",
+            "passkey": "Passkey"
+          }
         },
         "mfa_passed_at": {
           "label": "Second factor passed at"
         },
+        "second_choice_skipped_at": {
+          "label": "Second choice skipped at",
+          "help": "Once one second factor is set up, the person is offered the other once. This is when they declined it."
+        },
         "challengeable_methods": {
-          "label": "Methods it can challenge"
+          "label": "Methods it can challenge",
+          "values": {
+            "totp": "Authenticator app",
+            "passkey": "Passkey"
+          }
         },
         "user_id": {
           "label": "User"
@@ -375,7 +392,7 @@
         },
         "valuesHelp": {
           "live": "Its tokens still work, or its authorization code is still waiting to be exchanged. The only status a revocation still changes.",
-          "revoked": "Withdrawn by its client, by an administrator, by the person's consent being revoked, or by its authorization code being used twice. Every token under it stopped working at once.",
+          "revoked": "Withdrawn by its client, by an administrator, by the person's consent being revoked, by its authorization code being used twice, by the password or the passkey it was opened with being reset or removed, or by the person signing out of its client. Every token under it stopped working at once.",
           "expired": "Past the lifetime this server gives a grant. It can no longer be refreshed, and every token under it has expired.",
           "lapsed": "Neither revoked nor past its lifetime, but every token under it has expired and no code is left to exchange — usually a client that stopped refreshing. Nothing under it works any more."
         }
@@ -395,7 +412,10 @@
           "client": "By its client",
           "admin": "By an administrator",
           "consent_revoked": "By the consent being revoked",
-          "authorization_code_replayed": "By its authorization code being replayed"
+          "authorization_code_replayed": "By its authorization code being replayed",
+          "password_reset": "By its password being reset",
+          "passkey_removed": "By its passkey being removed",
+          "logout": "By the person signing out of its client"
         }
       },
       "grantedBy": {
@@ -587,7 +607,7 @@
       "createdAt": "Created at",
       "forceLogout": "Force logout",
       "enrollMfa": "Enroll MFA",
-      "enrollMfaDescription": "Generate a link that lets this user enroll a multi-factor authentication method. Whether they complete it or not, they are then sent back to the selected return URI.",
+      "enrollMfaDescription": "Generate a link that lets this user set up an authenticator app as their second factor. A passkey is never offered through such a link, since it signs in on its own. Whether they complete it or not, they are then sent back to the selected return URI.",
       "enrollMfaClient": "Client",
       "enrollMfaSelectClient": "Select a client",
       "enrollMfaReturnUri": "Return URI",
@@ -599,7 +619,7 @@
       "enrollMfaNoReturnUris": "This client declares no return URI, so the user would have nowhere to be sent back to. Choose another client, or give this one a return-uri in the server's configuration first.",
       "enrollMfaGenerate": "Generate link",
       "enrollMfaGenerated": "MFA enrollment link",
-      "enrollMfaLinkWarning": "Hand or send this link to the user. Following it lets them enroll an MFA method, then returns them to the selected return URI.",
+      "enrollMfaLinkWarning": "Hand or send this link to the user. Following it lets them set up an authenticator app, then returns them to the selected return URI.",
       "enrollMfaDone": "Done",
       "linkProvider": "Link provider",
       "linkProviderDescription": "Generate a link that lets this user link an external identity provider to their account. They must confirm the request, re-authenticate, then authorize the provider before the link is created. Whether they complete it or not, they are then sent back to the selected return URI.",
@@ -993,15 +1013,16 @@
       "helpLinkUrl": "https://sympauthy.github.io/functional/authentication.html#multi-factor-authentication-mfa",
       "type": {
         "label": "Type",
-        "help": "The kind of second factor the person registered. A time-based one-time password, read from an authenticator app, is the only kind this server enrols. See {link} for details.",
-        "helpLinkText": "TOTP documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/authentication.html#totp"
+        "help": "The kind of second factor the person registered: a time-based one-time password read from an authenticator app, or a passkey their device unlocks with a fingerprint, their face or a PIN. A passkey also signs them in on its own. See {link} for details.",
+        "helpLinkText": "MFA documentation",
+        "helpLinkUrl": "https://sympauthy.github.io/functional/authentication.html#multi-factor-authentication-mfa"
       },
       "registeredAt": "Registered at",
       "empty": "No MFA methods registered.",
       "removeTitle": "Remove this MFA method?",
       "removeConfirm": "Remove MFA method",
       "removeDescription": "This will remove the MFA method from the user's account. They will need to set it up again.",
+      "removePasskeyDescription": "This will remove the passkey from the user's account, and sign them out of every client they signed in to with it. They will need to set it up again.",
       "actions": "Actions",
       "remove": "Remove MFA method…"
     },
