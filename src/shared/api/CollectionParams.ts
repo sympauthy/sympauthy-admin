@@ -1,3 +1,5 @@
+import type { QueryParams } from './QueryParams'
+
 /**
  * What a collection reads off a request beside its criteria.
  *
@@ -9,10 +11,9 @@
  * A criterion holding a list is sent once per value: the server composes every criterion it reads
  * with `and`, two over the same field and operator among them.
  */
-export interface CollectionParams {
+export interface CollectionParams extends QueryParams {
   page?: number
   size?: number
   sort?: string
   q?: string
-  [key: string]: string | string[] | number | undefined
 }

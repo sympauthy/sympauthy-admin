@@ -186,6 +186,14 @@ export function toApiDateTime(date: Date): string {
   return date.toISOString().slice(0, 19)
 }
 
+/**
+ * A moment as the API reads a date and time, to the millisecond, for a bound that has to hold every
+ * timestamp the server wrote up to it: the server keeps the fraction of a second.
+ */
+export function toApiInstant(date: Date): string {
+  return date.toISOString().slice(0, 23)
+}
+
 // An ISO 8601 duration in days, hours, minutes and seconds, as the API writes one: `P90D`,
 // `PT36H`, `PT1.5S`. The API never writes years, months or weeks, whose length depends on the date.
 const ISO_DURATION = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/
@@ -257,12 +265,34 @@ function zoneOffset(date: Date, timeZone: string): number {
   return wall - (date.getTime() - date.getMilliseconds())
 }
 
+/** The moment the clocks of [timeZone] read [wall], a time written as if it were UTC's. */
+function fromWallClock(wall: number, timeZone: string): Date {
+  // The offset is read again at the moment the first reading gives, so that a time on a day whose
+  // clocks change — the end of summer time — takes the offset in force at that time, not at the
+  // day's start.
+  const first = wall - zoneOffset(new Date(wall), timeZone)
+  return new Date(wall - zoneOffset(new Date(first), timeZone))
+}
+
 /** The last second of [day], written `YYYY-MM-DD`, on the clocks of [timeZone]. */
 export function endOfDay(day: string, timeZone: string): Date {
   const [year, month, date] = day.split('-').map(Number)
-  const wall = Date.UTC(year, month - 1, date, 23, 59, 59)
-  // The offset is read again at the moment the first reading gives, so that a day whose clocks
-  // change — the end of summer time — ends on the offset in force at its end, not at its start.
-  const first = wall - zoneOffset(new Date(wall), timeZone)
-  return new Date(wall - zoneOffset(new Date(first), timeZone))
+  return fromWallClock(Date.UTC(year, month - 1, date, 23, 59, 59), timeZone)
+}
+
+// A date and a time with no zone, as a `datetime-local` input writes one: `2026-12-14T10:00`, with
+// its seconds where they were typed.
+const WALL_CLOCK = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/
+
+/**
+ * The moment the clocks of [timeZone] read [value], a date and a time with no zone as an input
+ * writes one, or `undefined` where [value] is not one.
+ */
+export function wallClockIn(value: string, timeZone: string): Date | undefined {
+  const match = WALL_CLOCK.exec(value)
+  if (!match) {
+    return undefined
+  }
+  const [year, month, date, hour, minute, second] = match.slice(1).map((part) => Number(part ?? 0))
+  return fromWallClock(Date.UTC(year, month - 1, date, hour, minute, second), timeZone)
 }

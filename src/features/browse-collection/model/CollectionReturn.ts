@@ -1,7 +1,6 @@
 import type { Router } from 'vue-router'
-import type { SaFilterCriterion, SaSortKey, SaTimeRangeKey } from '@sympauthy/design'
+import type { SaFilterCriterion, SaSortKey } from '@sympauthy/design'
 import type { CollectionCapabilitiesResource } from '@/shared/api'
-import type { CollectionTimeWindow } from './CollectionCriteria'
 
 /**
  * What a phone's list held when the operator opened one of its rows, so that coming back finds the
@@ -15,9 +14,6 @@ export interface CollectionReturn {
   query: string
   filters: SaFilterCriterion[]
   sort: SaSortKey[]
-  /** The range a list of events was read within, and the stretch of time its rows were read in. */
-  timeRange?: SaTimeRangeKey
-  within?: CollectionTimeWindow
   capabilities: CollectionCapabilitiesResource | null
   scrollTop: number
 }

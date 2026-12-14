@@ -1,6 +1,5 @@
 <script lang="ts" setup>
-import { userIdentifierLabel, type UserResource } from '@/entities/user'
-import { RecordLink } from '@/shared/ui'
+import { UserLink, type UserResource } from '@/entities/user'
 
 /**
  * A person an event names, by their identifier as their account reads now, linking to it. An account
@@ -13,12 +12,6 @@ defineProps<{
 </script>
 
 <template>
-  <RecordLink
-    v-if="user"
-    truncate
-    :name="userIdentifierLabel(user)"
-    :mono="userIdentifierLabel(user) === user.user_id"
-    :to="{ name: 'userDetail', params: { userId: user.user_id } }"
-  />
+  <UserLink v-if="user" truncate :user="user" />
   <span v-else class="block truncate font-mono" :title="userId">{{ userId }}</span>
 </template>

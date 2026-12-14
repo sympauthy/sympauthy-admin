@@ -3,6 +3,7 @@ import { type ErrorResource, errorResourceSchema } from './ErrorResource'
 import { ErrorApiResponse, makeErrorApiResponse } from './ErrorApiResponse'
 import { currentLocale, translateMessage } from '@/shared/i18n'
 import { SuccessApiResponse } from './SuccessApiResponse'
+import type { QueryParams } from './QueryParams'
 import { useAuthStore } from '@/shared/auth'
 
 export interface QueryOptions {
@@ -20,6 +21,16 @@ export interface JsonQueryOptions<T> {
   schema: JSONSchemaType<T>
 }
 
+/**
+ * When the server answered [response], read off its `Date` header: to the second, which is all the
+ * header carries, or `undefined` where it sent none the browser can read.
+ */
+function serverTimeOf(response: Response): Date | undefined {
+  const header = response.headers.get('Date')
+  const time = header ? new Date(header) : undefined
+  return time && !Number.isNaN(time.getTime()) ? time : undefined
+}
+
 export class AbstractApi {
   private readonly ajv = new Ajv()
 
@@ -28,9 +39,7 @@ export class AbstractApi {
    * unset: an absent filter and an empty one mean the same thing to every list endpoint, and
    * sending the empty one would have it refuse a value naming nothing.
    */
-  protected toQueryParams(
-    params: Record<string, string | string[] | number | undefined>
-  ): Record<string, string | string[]> {
+  protected toQueryParams(params: QueryParams): Record<string, string | string[]> {
     const queryParams: Record<string, string | string[]> = {}
     for (const [key, value] of Object.entries(params)) {
       if (Array.isArray(value)) {
@@ -216,7 +225,7 @@ export class AbstractApi {
         return makeErrorApiResponse('api.unknown', undefined, response)
       }
     }
-    return new SuccessApiResponse(content)
+    return new SuccessApiResponse(content, serverTimeOf(response))
   }
 
   async checkResponseOk(

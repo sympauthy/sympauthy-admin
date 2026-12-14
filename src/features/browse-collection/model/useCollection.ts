@@ -17,6 +17,7 @@ import {
   type CollectionCapabilitiesResource,
   type CollectionPageResource,
   type ErrorApiResponse,
+  type QueryParams,
   type SuccessApiResponse
 } from '@/shared/api'
 import { isoDurationSeconds } from '@/shared/lib'
@@ -47,8 +48,6 @@ const CRITERIA_DELAY_IN_MS = 250
 const GROWING_PAGE_SIZE = 20
 
 type ApiResponse<T> = Promise<SuccessApiResponse<T> | ErrorApiResponse>
-
-type QueryParams = Record<string, string | string[] | number | undefined>
 
 /**
  * Where one collection is read from: the document saying what it accepts, the call answering a page
@@ -207,7 +206,7 @@ export function useCollection<T, R extends CollectionPageResource>(
   let scrollTop = 0
   // The stretch of time a list of events was last read within from its first record, which every
   // page read after it keeps.
-  let within: CollectionTimeWindow | undefined = returned?.within
+  let within: CollectionTimeWindow | undefined
   let capabilitiesInFlight = false
   let criteriaTimeout: ReturnType<typeof setTimeout> | undefined
   // Which page request is the current one. A response from any earlier one is dropped rather than
@@ -233,16 +232,19 @@ export function useCollection<T, R extends CollectionPageResource>(
     initial: returned?.sort
   })
 
-  const timeRange = source.time
-    ? useSaTimeRange({
-        kept: () => {
-          const retention = capabilities.value?.time?.retention
-          return retention ? isoDurationSeconds(retention) : undefined
-        },
-        // A range chosen, or one the time kept no longer offers, is one deliberate act too.
-        onChange: () => void fetchFirst(),
-        initial: returned?.timeRange
-      })
+  // A list of events: the field it is read within a time range on, and that range.
+  const time = source.time
+    ? {
+        field: source.time,
+        range: useSaTimeRange({
+          kept: () => {
+            const retention = capabilities.value?.time?.retention
+            return retention ? isoDurationSeconds(retention) : undefined
+          },
+          // A range chosen, or one the time kept no longer offers, is one deliberate act too.
+          onChange: () => void fetchFirst()
+        })
+      }
     : null
 
   /**
@@ -274,10 +276,13 @@ export function useCollection<T, R extends CollectionPageResource>(
       ...collectionQueryParams(
         {
           filters: filters.complete,
+          dateTimeFields: filters.fields
+            .filter((field) => field.type === 'date_time')
+            .map((field) => field.field),
           // An order of the source's own is the panel's, which the server cannot fall back to.
           sort: source.order ? sort.keys : sort.asked,
           query: query.value,
-          within: within ?? windowNow()
+          within
         },
         requestedPage,
         size.value
@@ -286,31 +291,35 @@ export function useCollection<T, R extends CollectionPageResource>(
   }
 
   /**
-   * The stretch of time a list of events read now is read within, and nothing for any other list.
-   *
-   * The moment is the browser's clock, which the server's may be a little ahead of: an event written
-   * in between is listed once the operator refreshes.
-   */
-  function windowNow(): CollectionTimeWindow | undefined {
-    if (!source.time || !timeRange) {
-      return undefined
-    }
-    const upTo = new Date()
-    return { field: source.time, from: timeRange.startOf(timeRange.key, upTo), upTo }
-  }
-
-  /**
    * Reads the list from its first record, as a new read of it: a list of events moves the moment it
    * reads up to and the start of its range with the clock. Turning a page, resizing and growing
    * read the same list further on, and keep them.
+   *
+   * The start is worked out on the browser's clock, since nothing has answered yet to read the
+   * server's from, and the first page is read with no end, which its answer fixes.
    */
   function fetchFirst(): Promise<void> {
-    within = windowNow()
+    within = time ? { field: time.field, from: time.range.start() } : undefined
     return fetch(0)
   }
 
+  /**
+   * Ends the window of a list of events at the moment the server answered the first page read
+   * within it, by the server's own clock, which is the one every event's time is written on.
+   *
+   * The `Date` header the moment is read from drops the fraction of the second, so the end is the
+   * last millisecond of that second: what the first page listed with no end stays within the pages
+   * after it, rather than being cut from them and shifting their rows back.
+   */
+  function fixWindow(response: SuccessApiResponse<R>) {
+    if (within && !within.upTo) {
+      const answered = (response.serverTime ?? new Date()).getTime()
+      within.upTo = new Date(Math.floor(answered / 1000) * 1000 + 999)
+    }
+  }
+
   function refresh(): Promise<void> {
-    return source.time ? fetchFirst() : fetch(page.value)
+    return time ? fetchFirst() : fetch(page.value)
   }
 
   async function fetch(requestedPage: number = 0): Promise<void> {
@@ -337,6 +346,7 @@ export function useCollection<T, R extends CollectionPageResource>(
     }
 
     if (isSuccess<R>(response)) {
+      fixWindow(response)
       items.value = source.items(response.content)
       page.value = response.content.page
       total.value = response.content.total
@@ -375,6 +385,7 @@ export function useCollection<T, R extends CollectionPageResource>(
     }
 
     if (isSuccess<R>(response)) {
+      fixWindow(response)
       const listed = new Set(items.value.map(source.key))
       const added = source.items(response.content).filter((item) => !listed.has(source.key(item)))
       items.value = [...items.value, ...added]
@@ -453,7 +464,8 @@ export function useCollection<T, R extends CollectionPageResource>(
   //
   // A criterion still waiting is dropped with the screen, and the list is not kept: its rows were
   // read under what the operator had typed before. Nor is it kept for its creation flow, which
-  // adds a record the rows already read lack.
+  // adds a record the rows already read lack. A list of events is never kept: none has a screen
+  // under its own, and the window its rows were read within would have to be kept with them.
   onUnmounted(() => {
     const pending = criteriaTimeout !== undefined
     clearTimeout(criteriaTimeout)
@@ -462,6 +474,7 @@ export function useCollection<T, R extends CollectionPageResource>(
     const to = router.currentRoute.value.path
     if (
       pending ||
+      time ||
       !grows.value ||
       !loaded.value ||
       loading.value ||
@@ -479,8 +492,6 @@ export function useCollection<T, R extends CollectionPageResource>(
       query: query.value,
       filters: filters.criteria.map((criterion) => ({ ...criterion })),
       sort: sort.asked,
-      timeRange: timeRange?.key,
-      within,
       capabilities: capabilities.value,
       scrollTop
     })
@@ -504,7 +515,7 @@ export function useCollection<T, R extends CollectionPageResource>(
     query,
     filters,
     sort,
-    timeRange,
+    timeRange: time?.range ?? null,
     searchable,
     load,
     fetch,

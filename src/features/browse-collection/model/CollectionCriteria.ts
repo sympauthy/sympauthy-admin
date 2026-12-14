@@ -4,16 +4,18 @@ import {
   type SaFilterCriterion,
   type SaSortKey
 } from '@sympauthy/design'
-import { toApiDateTime } from '@/shared/lib'
+import type { QueryParams } from '@/shared/api'
+import { displayTimeZone, toApiDateTime, toApiInstant, wallClockIn } from '@/shared/lib'
 
 /**
- * The stretch of time a list of events is read within: from the start of its time range up to the
- * moment the read began, both on the field holding when each event happened.
+ * The stretch of time a list of events is read within, on the field holding when each event
+ * happened: from the start of its time range, and up to the moment the server answered the read
+ * that began it, once that answer has arrived.
  */
 export interface CollectionTimeWindow {
   field: string
   from: Date
-  upTo: Date
+  upTo?: Date
 }
 
 /**
@@ -24,35 +26,49 @@ export interface CollectionTimeWindow {
  */
 export interface CollectionCriteria {
   filters: SaFilterCriterion[]
+  /** The fields among [filters]' whose values are a date and a time, where any are. */
+  dateTimeFields?: string[]
   sort: SaSortKey[]
   query: string
   within?: CollectionTimeWindow
 }
-
-type CollectionQueryParams = Record<string, string | string[] | number | undefined>
 
 /**
  * Adds [value] to the parameter [name], beside any value it already holds: the server composes
  * every criterion with `and`, so two over one field and one operator both narrow the list, as the
  * filters drawn above it say.
  */
-function addCriterion(params: CollectionQueryParams, name: string, value: string) {
+function addCriterion(params: QueryParams, name: string, value: string) {
   const held = params[name]
   params[name] = held === undefined ? value : [...(Array.isArray(held) ? held : [`${held}`]), value]
 }
 
 /**
- * The value [criterion] is sent under.
+ * A date and a time an operator typed, as the server reads one: typed on the clock the panel writes
+ * every date in, and sent in UTC, as every timestamp the server holds is. A value that is no date
+ * and time is sent as typed, for the server to refuse.
+ */
+function dateTimeQueryValue(typed: string): string {
+  const moment = wallClockIn(typed, displayTimeZone())
+  return moment ? toApiDateTime(moment) : typed
+}
+
+/**
+ * The value [criterion] is sent under, a date and a time among them read through
+ * [dateTimeQueryValue] where [dateTime] says the field holds one.
  *
  * `is_null` asks whether the row carries a value at all and takes a boolean rather than one of the
  * field's own values, so it is always sent as `true`: the panel offers *is empty* and leaves
  * `is_null=false` — *carries any value* — to a caller writing the query string themselves.
  */
-function collectionQueryValue(criterion: SaFilterCriterion): string {
+function collectionQueryValue(criterion: SaFilterCriterion, dateTime: boolean): string {
   if (saFilterIsValueless(criterion.operator)) {
     return 'true'
   }
-  return saFilterIsMultiValued(criterion.operator) ? criterion.values.join(',') : criterion.value
+  const sent = (value: string) => (dateTime ? dateTimeQueryValue(value) : value)
+  return saFilterIsMultiValued(criterion.operator)
+    ? criterion.values.map(sent).join(',')
+    : sent(criterion.value)
 }
 
 /**
@@ -61,25 +77,28 @@ function collectionQueryValue(criterion: SaFilterCriterion): string {
  * This is the one place that grammar is written: a bare `field=` is an exact match and every other
  * operator is a dotted suffix, `in` takes a comma-separated list, a parameter is repeated for each
  * criterion over the same field and operator, `sort` is an ordered list of keys each descending
- * under a leading `-`, and `q` is the free text. A time window is two criteria on its field, from
- * its start and up to its end, both included.
+ * under a leading `-`, and `q` is the free text. A time window is a criterion on its field from its
+ * start and, once it has one, another up to its end, both included and to the millisecond.
  */
 export function collectionQueryParams(
   criteria: CollectionCriteria,
   page: number,
   size: number
-): CollectionQueryParams {
-  const params: CollectionQueryParams = { page, size }
+): QueryParams {
+  const params: QueryParams = { page, size }
 
   if (criteria.within) {
-    addCriterion(params, `${criteria.within.field}.gte`, toApiDateTime(criteria.within.from))
-    addCriterion(params, `${criteria.within.field}.lte`, toApiDateTime(criteria.within.upTo))
+    addCriterion(params, `${criteria.within.field}.gte`, toApiInstant(criteria.within.from))
+    if (criteria.within.upTo) {
+      addCriterion(params, `${criteria.within.field}.lte`, toApiInstant(criteria.within.upTo))
+    }
   }
 
   for (const criterion of criteria.filters) {
     const name =
       criterion.operator === 'eq' ? criterion.field : `${criterion.field}.${criterion.operator}`
-    addCriterion(params, name, collectionQueryValue(criterion))
+    const dateTime = criteria.dateTimeFields?.includes(criterion.field) ?? false
+    addCriterion(params, name, collectionQueryValue(criterion, dateTime))
   }
 
   if (criteria.sort.length > 0) {

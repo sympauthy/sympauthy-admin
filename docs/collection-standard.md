@@ -151,6 +151,10 @@ separator.
 **`is_null` is offered as *is empty* and sends `true`.** The panel does not offer its other half; a
 caller wanting *carries any value* writes the query string themselves.
 
+**A date and a time a filter names is read on the clock the panel writes dates in, and sent in
+UTC.** The operator types it against the rows drawn in the zone they chose, and every timestamp the
+server holds is UTC.
+
 **A filter or a search is asked of the server once it has settled**, after `CRITERIA_DELAY_IN_MS`.
 The order, the pager and `setSize` are each one deliberate act and are not delayed.
 
@@ -269,13 +273,15 @@ the field in `time`, `useCollection` holds a `useSaTimeRange` over it, and `Coll
 the `SaTableTimeRange` after the search field. The range is not a filter: it never joins the band,
 and a filter on the same field narrows the list within it.
 
-**It is read up to the moment its read from the first record began.** That read sends the field
-`gte` the range's start and `lte` that moment, and the pages turned, resized or grown after it keep
-both, so an event written meanwhile shifts none of them.
+**It is read up to the moment the server answered its first page.** That page sends the field `gte`
+the range's start, and its answer's `Date` header fixes the end, to the last millisecond of that
+second: the pages turned, resized or grown after it send `lte` that end, so an event written
+meanwhile shifts none of them. The end is the server's clock, which every event's time is written
+on; the start is the browser's, since no answer has come yet when the first page is asked for.
 
 **Loading, Refresh, choosing a range, changing a filter, the search or the order, and crossing `sm:`
-read from the first record again**, up to a new moment from which the range's start is worked out.
-A new moment shifts every row, so the page displayed would no longer hold what was being read.
+read from the first record again**, from a range's start worked out anew and up to a new end. A new
+end shifts every row, so the page displayed would no longer hold what was being read.
 
 **The source names the field rather than reading the document's `time`**, so the first page is read
 within its range before the document lands. It is the collection's contract, as
@@ -345,8 +351,16 @@ operator add or hide one.
 removed ahead of the rows a phone has read shifts the next page by one, and a row is repeated or
 skipped. The design system grows a phone's list anyway, since a pager makes a phone hop from page to
 page, and the panel accepts the drift there: on a phone, a page is 20 rows of a list an operator
-re-reads by refreshing. Keyset pagination on the server is what would end it. A list of events is
-the exception, held still by the moment it reads up to.
+re-reads by refreshing. Keyset pagination on the server is what would end it. A list of events
+holds still against the events written after its end, but not against those the server deletes once
+they are no longer kept: read oldest first within a range reaching back that far, those are the rows
+ahead of the ones read.
+
+**A range a person types.** The design system offers none, so a list of events is narrowed to one by
+two filters on its time field, within the range the menu sets.
+
+**Agreeing the browser's clock with the server's.** A range's start is worked out on the browser's,
+so a clock minutes away moves it by as much, which the shortest range, an hour, barely notices.
 
 ---
 

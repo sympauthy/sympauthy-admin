@@ -9,7 +9,7 @@ import {
   SaDetailSection,
   SaEmptyValue
 } from '@sympauthy/design'
-import { userIdentifierLabel } from '@/entities/user'
+import { UserLink } from '@/entities/user'
 import {
   invitationActorIsBootstrap,
   invitationIsConsumed,
@@ -18,7 +18,7 @@ import {
   invitationIsRevoked,
   type InvitationDetailResource
 } from '@/entities/invitation'
-import { RecordLink, RouteLink } from '@/shared/ui'
+import { RouteLink } from '@/shared/ui'
 import { formatDateTime } from '@/shared/lib'
 import InvitationActorLink from './InvitationActorLink.vue'
 
@@ -100,12 +100,7 @@ const replaced = computed(
     <!-- Consumed -->
     <SaDefinitionList v-else-if="invitationIsConsumed(invitation)">
       <SaDefinitionRow :label="t('pages.invitationDetail.signUp.user')">
-        <RecordLink
-          v-if="invitation.user"
-          truncate
-          :name="userIdentifierLabel(invitation.user)"
-          :to="{ name: 'userDetail', params: { userId: invitation.user.user_id } }"
-        />
+        <UserLink v-if="invitation.user" truncate :user="invitation.user" />
         <span v-else class="text-gray-600">{{ t('pages.invitationDetail.userGone') }}</span>
       </SaDefinitionRow>
       <SaDefinitionRow :label="t('pages.invitationDetail.signUp.at')">

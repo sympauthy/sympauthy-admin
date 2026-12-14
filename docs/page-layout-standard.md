@@ -168,6 +168,10 @@ session by its type of flow, each with its identifier under it. A row of identif
 nothing to tell apart at a glance. A grant is named by the account it was opened for, or by its
 client where it names none, since that is what an operator looks one up by.
 
+**An account named in a field or a column is a `UserLink`,** by its first identifier claim, and by
+its identifier in monospace where it publishes none. What a screen shows where it has no account to
+name stays its own.
+
 **A client is named by the display name the configuration gives it, and by its identifier where it
 gives none,** wherever the panel shows one. `ClientLink` draws it in a field or a column,
 `ClientTableRecord` in the `primary` cell of a row it heads, and `clientReferenceName` everywhere

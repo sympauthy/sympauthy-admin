@@ -95,7 +95,8 @@ function auditEventLabelKey(event: AuditEventResource): string | undefined {
       }
       return event.status === 'failure' ? 'passwordResetRefused' : undefined
     default:
-      return TYPE_LABELS[event.type]
+      // Own keys alone: a type named after a member every object inherits is not one of them.
+      return Object.hasOwn(TYPE_LABELS, event.type) ? TYPE_LABELS[event.type] : undefined
   }
 }
 

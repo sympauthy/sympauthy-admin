@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { SaEmptyValue, SaTableCell, SaTableHeader, SaTableTime, SaTag } from '@sympauthy/design'
 import { CollectionPage, useCollection } from '@/features/browse-collection'
@@ -20,11 +20,9 @@ import AuditEventActorLink from './AuditEventActorLink.vue'
 const { t } = useI18n()
 const api = new AuditEventApi()
 
-// Read within a time range on `time`, newest first, from the first read on. Both depart from the
-// collection standard, which takes a list's own order from the document and sends nothing with its
-// first page: the server's own order is oldest first, which is not what an operator opens this page
-// for, and the record is never read without a range. `time` is the collection's contract, so the
-// page names it rather than waiting for the document to.
+// A list of events, as the collection standard has one: read within a time range on `time`, the
+// collection's contract, and newest first in place of the oldest first the server publishes, since
+// what just happened is what an operator opens this page for.
 const events = useCollection<AuditEventResource, AuditEventListResource>({
   capabilities: () => api.getAuditEventCapabilities(),
   page: (params) => api.listAuditEvents(params),
@@ -33,6 +31,11 @@ const events = useCollection<AuditEventResource, AuditEventListResource>({
   order: [{ field: 'time', descending: true }],
   time: 'time'
 })
+
+// Each row with the reason it shows, worked out once rather than at each place the row reads it.
+const rows = computed(() =>
+  events.items.map((event) => ({ event, reason: auditEventReason(event) }))
+)
 
 onMounted(async () => {
   await events.load()
@@ -71,7 +74,7 @@ onMounted(async () => {
     </template>
 
     <template #rows>
-      <tr v-for="event in events.items" :key="event.id">
+      <tr v-for="{ event, reason } in rows" :key="event.id">
         <!-- Plain text: an event has no screen of its own to open. -->
         <SaTableCell primary truncate>{{ auditEventLabel(event) }}</SaTableCell>
         <SaTableCell :label="t('pages.securityEvents.outcome')" label-hidden fit>
@@ -85,9 +88,9 @@ onMounted(async () => {
           :label="t('pages.securityEvents.reason')"
           truncate
           class="max-sm:mt-1 max-sm:basis-full"
-          :class="{ 'hidden sm:table-cell': !auditEventReason(event) }"
+          :class="{ 'hidden sm:table-cell': !reason }"
         >
-          <template v-if="auditEventReason(event)">{{ auditEventReason(event) }}</template>
+          <template v-if="reason">{{ reason }}</template>
           <SaEmptyValue v-else :label="t('pages.securityEvents.noReason')" />
         </SaTableCell>
         <SaTableCell

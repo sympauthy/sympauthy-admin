@@ -8,14 +8,14 @@ import {
   SaSummaryField,
   SaTag
 } from '@sympauthy/design'
-import { DocHelpTooltip, RecordLink } from '@/shared/ui'
+import { DocHelpTooltip } from '@/shared/ui'
 import {
   interactiveFlowSessionStatusColor,
   interactiveFlowSessionStatusLabel,
   type InteractiveFlowSessionDetailResource
 } from '@/entities/session'
 import { ClientLink } from '@/entities/client'
-import { userIdentifierLabel } from '@/entities/user'
+import { UserLink } from '@/entities/user'
 import { formatDate, formatDateTime, formatTime, isoDateTime } from '@/shared/lib'
 
 const props = defineProps<{
@@ -75,12 +75,7 @@ const lifetime = computed(() => {
       <template #help>
         <DocHelpTooltip term="terms.interactiveFlowSession.user" />
       </template>
-      <RecordLink
-        v-if="session.user"
-        truncate
-        :name="userIdentifierLabel(session.user)"
-        :to="{ name: 'userDetail', params: { userId: session.user.user_id } }"
-      />
+      <UserLink v-if="session.user" truncate :user="session.user" />
       <SaTag v-else-if="session.signed_up" color="gray">
         {{ t('pages.sessions.signingUp') }}
       </SaTag>
