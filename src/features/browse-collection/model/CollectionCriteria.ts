@@ -4,16 +4,41 @@ import {
   type SaFilterCriterion,
   type SaSortKey
 } from '@sympauthy/design'
+import { toApiDateTime } from '@/shared/lib'
+
+/**
+ * The stretch of time a list of events is read within: from the start of its time range up to the
+ * moment the read began, both on the field holding when each event happened.
+ */
+export interface CollectionTimeWindow {
+  field: string
+  from: Date
+  upTo: Date
+}
 
 /**
  * What a request asks of a collection beyond the page it wants: the filters that can be answered,
- * the order a person asked for, and the free text it is searched by. The package holds the first
- * two while they are on screen, and this is what they travel as.
+ * the order it is read in, the free text it is searched by and, for a list of events, the stretch
+ * of time it is read within. The package holds the filters and the order while they are on screen,
+ * and this is what they travel as.
  */
 export interface CollectionCriteria {
   filters: SaFilterCriterion[]
   sort: SaSortKey[]
   query: string
+  within?: CollectionTimeWindow
+}
+
+type CollectionQueryParams = Record<string, string | string[] | number | undefined>
+
+/**
+ * Adds [value] to the parameter [name], beside any value it already holds: the server composes
+ * every criterion with `and`, so two over one field and one operator both narrow the list, as the
+ * filters drawn above it say.
+ */
+function addCriterion(params: CollectionQueryParams, name: string, value: string) {
+  const held = params[name]
+  params[name] = held === undefined ? value : [...(Array.isArray(held) ? held : [`${held}`]), value]
 }
 
 /**
@@ -34,26 +59,27 @@ function collectionQueryValue(criterion: SaFilterCriterion): string {
  * [criteria] and the page asked for, as the query parameters the collection grammar spells them in.
  *
  * This is the one place that grammar is written: a bare `field=` is an exact match and every other
- * operator is a dotted suffix, `in` takes a comma-separated list, `sort` is an ordered list of keys
- * each descending under a leading `-`, and `q` is the free text.
+ * operator is a dotted suffix, `in` takes a comma-separated list, a parameter is repeated for each
+ * criterion over the same field and operator, `sort` is an ordered list of keys each descending
+ * under a leading `-`, and `q` is the free text. A time window is two criteria on its field, from
+ * its start and up to its end, both included.
  */
 export function collectionQueryParams(
   criteria: CollectionCriteria,
   page: number,
   size: number
-): Record<string, string | number | undefined> {
-  const params: Record<string, string | number | undefined> = { page, size }
+): CollectionQueryParams {
+  const params: CollectionQueryParams = { page, size }
+
+  if (criteria.within) {
+    addCriterion(params, `${criteria.within.field}.gte`, toApiDateTime(criteria.within.from))
+    addCriterion(params, `${criteria.within.field}.lte`, toApiDateTime(criteria.within.upTo))
+  }
 
   for (const criterion of criteria.filters) {
     const name =
       criterion.operator === 'eq' ? criterion.field : `${criterion.field}.${criterion.operator}`
-    // Two criteria over one field and one operator cannot both be sent — the second would overwrite
-    // the first in the query string — so the first one wins and the caller sees the other do
-    // nothing rather than see it silently replace what they asked before it.
-    if (params[name] !== undefined) {
-      continue
-    }
-    params[name] = collectionQueryValue(criterion)
+    addCriterion(params, name, collectionQueryValue(criterion))
   }
 
   if (criteria.sort.length > 0) {

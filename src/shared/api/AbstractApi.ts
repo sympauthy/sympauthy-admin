@@ -7,7 +7,8 @@ import { useAuthStore } from '@/shared/auth'
 
 export interface QueryOptions {
   path: string
-  params?: Record<string, string>
+  /** A parameter holding a list is sent once per value, in order. */
+  params?: Record<string, string | string[]>
   timeoutInMs?: number
 }
 
@@ -28,11 +29,16 @@ export class AbstractApi {
    * sending the empty one would have it refuse a value naming nothing.
    */
   protected toQueryParams(
-    params: Record<string, string | number | undefined>
-  ): Record<string, string> {
-    const queryParams: Record<string, string> = {}
+    params: Record<string, string | string[] | number | undefined>
+  ): Record<string, string | string[]> {
+    const queryParams: Record<string, string | string[]> = {}
     for (const [key, value] of Object.entries(params)) {
-      if (value !== undefined && value !== '') {
+      if (Array.isArray(value)) {
+        const values = value.filter((item) => item !== '')
+        if (values.length > 0) {
+          queryParams[key] = values
+        }
+      } else if (value !== undefined && value !== '') {
         queryParams[key] = value.toString()
       }
     }
@@ -111,7 +117,9 @@ export class AbstractApi {
     url.pathname = options.path
     if (options.params) {
       for (const [key, value] of Object.entries(options.params)) {
-        url.searchParams.set(key, value)
+        for (const item of Array.isArray(value) ? value : [value]) {
+          url.searchParams.append(key, item)
+        }
       }
     }
     return url.toString()

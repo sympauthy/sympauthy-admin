@@ -10,6 +10,7 @@ import { ClaimsPage } from '@/pages/claims'
 import { ScopesPage } from '@/pages/scopes'
 import { UsersPage } from '@/pages/users/list'
 import { SessionsPage } from '@/pages/sessions/list'
+import { SecurityEventsPage } from '@/pages/security-events'
 import { GrantsPage } from '@/pages/grants/list'
 import { GrantDetailPage } from '@/pages/grants/detail'
 import { UserDetailPage, UserViewsPage } from '@/pages/users/detail'
@@ -274,6 +275,16 @@ export function makeRouter() {
           requiresAuth: true,
           requiredScopes: ['admin:interactive-flow-sessions:read'],
           breadcrumb: { label: 'nav.sessions' }
+        }
+      },
+      {
+        path: '/security-events',
+        name: 'securityEvents',
+        component: SecurityEventsPage,
+        meta: {
+          requiresAuth: true,
+          requiredScopes: ['admin:audit:read'],
+          breadcrumb: { label: 'nav.securityEvents' }
         }
       },
       {

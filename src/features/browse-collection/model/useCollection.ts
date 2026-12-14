@@ -5,8 +5,11 @@ import {
   useSaFilters,
   useSaListGrows,
   useSaSort,
+  useSaTimeRange,
   type SaFilters,
-  type SaSort
+  type SaSort,
+  type SaSortKey,
+  type SaTimeRange
 } from '@sympauthy/design'
 import {
   getErrorMessage,
@@ -16,7 +19,12 @@ import {
   type ErrorApiResponse,
   type SuccessApiResponse
 } from '@/shared/api'
-import { collectionQueryParams, collectionSortKeys } from './CollectionCriteria'
+import { isoDurationSeconds } from '@/shared/lib'
+import {
+  collectionQueryParams,
+  collectionSortKeys,
+  type CollectionTimeWindow
+} from './CollectionCriteria'
 import {
   collectionReturnCreating,
   collectionReturnWithin,
@@ -40,6 +48,8 @@ const GROWING_PAGE_SIZE = 20
 
 type ApiResponse<T> = Promise<SuccessApiResponse<T> | ErrorApiResponse>
 
+type QueryParams = Record<string, string | string[] | number | undefined>
+
 /**
  * Where one collection is read from: the document saying what it accepts, the call answering a page
  * of it, and where the records sit in that answer.
@@ -49,7 +59,7 @@ type ApiResponse<T> = Promise<SuccessApiResponse<T> | ErrorApiResponse>
  */
 export interface CollectionSource<T, R extends CollectionPageResource> {
   capabilities: () => ApiResponse<CollectionCapabilitiesResource>
-  page: (params: Record<string, string | number | undefined>) => ApiResponse<R>
+  page: (params: QueryParams) => ApiResponse<R>
   items: (content: R) => T[]
   /**
    * What tells one record from another, as the row's `:key` does. A list that grows adds pages read
@@ -61,7 +71,20 @@ export interface CollectionSource<T, R extends CollectionPageResource> {
    * Parameters the collection reads for something other than a criterion — `/admin/users`'s
    * `claims`, which selects what is published rather than what is kept.
    */
-  selection?: () => Record<string, string | number | undefined>
+  selection?: () => QueryParams
+  /**
+   * The order the list reads in where none was asked, in place of the `default_sort` the document
+   * publishes. The server knows only its own, so this one is asked on every read.
+   */
+  order?: SaSortKey[]
+  /**
+   * The field a list of events is read within a time range on, which makes it one: every read
+   * then asks for the events from the range's start up to the moment it began, and the pages it
+   * turns keep that moment, so that an event written meanwhile does not shift them. It is named
+   * here rather than read from the document's `time`, so that the first page is read within its
+   * range before the document lands.
+   */
+  time?: string
 }
 
 /**
@@ -106,6 +129,8 @@ export interface Collection<T> {
   readonly filters: SaFilters
   /** The order it reads in, which is the collection's own where none was asked. */
   readonly sort: SaSort
+  /** The time range a list of events is read within, and `null` for any other list. */
+  readonly timeRange: SaTimeRange | null
   readonly searchable: boolean
   /**
    * The first read of the screen: the first page, unless the operator came back to a phone's list
@@ -114,6 +139,11 @@ export interface Collection<T> {
   load: () => Promise<void>
   /** Reads [page] in place of the rows. A list that grows reads its first page again. */
   fetch: (page?: number) => Promise<void>
+  /**
+   * Reads the list again as the operator asks for it: the page displayed, or a list of events from
+   * its first record up to a new moment, since every row of it has moved with the clock.
+   */
+  refresh: () => Promise<void>
   /** Adds the page after the last one read below the rows, on a list that grows. */
   fetchMore: () => Promise<void>
   setSize: (size: number) => void
@@ -132,8 +162,8 @@ export interface Collection<T> {
  * over the same records starts where its own caller left it.
  *
  * The capability document is requested beside the first page rather than before it: the first page
- * carries no criteria, so nothing about it waits on the document, and the toolbar appears when the
- * document lands.
+ * carries no criteria but those its source names, so nothing about it waits on the document, and the
+ * toolbar appears when the document lands.
  *
  * The one thing that outlives the screen is a phone's list left for one of its rows: it is kept
  * while the operator stays under that row, and handed back to the screen they return to.
@@ -175,6 +205,9 @@ export function useCollection<T, R extends CollectionPageResource>(
   const opened = ref(false)
   const returnedScroll = returned?.scrollTop ?? null
   let scrollTop = 0
+  // The stretch of time a list of events was last read within from its first record, which every
+  // page read after it keeps.
+  let within: CollectionTimeWindow | undefined = returned?.within
   let capabilitiesInFlight = false
   let criteriaTimeout: ReturnType<typeof setTimeout> | undefined
   // Which page request is the current one. A response from any earlier one is dropped rather than
@@ -194,11 +227,23 @@ export function useCollection<T, R extends CollectionPageResource>(
 
   const sort = useSaSort({
     fields: () => capabilities.value?.sorts ?? [],
-    defaultKeys: () => collectionSortKeys(capabilities.value?.default_sort),
+    defaultKeys: () => source.order ?? collectionSortKeys(capabilities.value?.default_sort),
     // One deliberate act, so it is not delayed.
-    onChange: () => void fetch(0),
+    onChange: () => void fetchFirst(),
     initial: returned?.sort
   })
+
+  const timeRange = source.time
+    ? useSaTimeRange({
+        kept: () => {
+          const retention = capabilities.value?.time?.retention
+          return retention ? isoDurationSeconds(retention) : undefined
+        },
+        // A range chosen, or one the time kept no longer offers, is one deliberate act too.
+        onChange: () => void fetchFirst(),
+        initial: returned?.timeRange
+      })
+    : null
 
   /**
    * Reads the document, unless a read of it is already in flight.
@@ -227,11 +272,45 @@ export function useCollection<T, R extends CollectionPageResource>(
     return source.page({
       ...(source.selection?.() ?? {}),
       ...collectionQueryParams(
-        { filters: filters.complete, sort: sort.asked, query: query.value },
+        {
+          filters: filters.complete,
+          // An order of the source's own is the panel's, which the server cannot fall back to.
+          sort: source.order ? sort.keys : sort.asked,
+          query: query.value,
+          within: within ?? windowNow()
+        },
         requestedPage,
         size.value
       )
     })
+  }
+
+  /**
+   * The stretch of time a list of events read now is read within, and nothing for any other list.
+   *
+   * The moment is the browser's clock, which the server's may be a little ahead of: an event written
+   * in between is listed once the operator refreshes.
+   */
+  function windowNow(): CollectionTimeWindow | undefined {
+    if (!source.time || !timeRange) {
+      return undefined
+    }
+    const upTo = new Date()
+    return { field: source.time, from: timeRange.startOf(timeRange.key, upTo), upTo }
+  }
+
+  /**
+   * Reads the list from its first record, as a new read of it: a list of events moves the moment it
+   * reads up to and the start of its range with the clock. Turning a page, resizing and growing
+   * read the same list further on, and keep them.
+   */
+  function fetchFirst(): Promise<void> {
+    within = windowNow()
+    return fetch(0)
+  }
+
+  function refresh(): Promise<void> {
+    return source.time ? fetchFirst() : fetch(page.value)
   }
 
   async function fetch(requestedPage: number = 0): Promise<void> {
@@ -319,7 +398,7 @@ export function useCollection<T, R extends CollectionPageResource>(
       }
       return Promise.resolve()
     }
-    return fetch(0)
+    return fetchFirst()
   }
 
   /**
@@ -332,7 +411,7 @@ export function useCollection<T, R extends CollectionPageResource>(
     }
     criteriaTimeout = setTimeout(() => {
       criteriaTimeout = undefined
-      void fetch(0)
+      void fetchFirst()
     }, CRITERIA_DELAY_IN_MS)
   }
 
@@ -360,7 +439,7 @@ export function useCollection<T, R extends CollectionPageResource>(
   watch(grows, () => {
     page.value = 0
     if (loaded.value || loading.value) {
-      void fetch(0)
+      void fetchFirst()
     }
   })
 
@@ -400,6 +479,8 @@ export function useCollection<T, R extends CollectionPageResource>(
       query: query.value,
       filters: filters.criteria.map((criterion) => ({ ...criterion })),
       sort: sort.asked,
+      timeRange: timeRange?.key,
+      within,
       capabilities: capabilities.value,
       scrollTop
     })
@@ -423,9 +504,11 @@ export function useCollection<T, R extends CollectionPageResource>(
     query,
     filters,
     sort,
+    timeRange,
     searchable,
     load,
     fetch,
+    refresh,
     fetchMore,
     setSize,
     setSearch,

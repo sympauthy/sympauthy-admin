@@ -150,7 +150,7 @@ const replaced = computed(
               scope="global"
               class="text-gray-600"
             >
-              <template #server>{{ t('terms.invitation.actor.server') }}</template>
+              <template #server>{{ t('common.server') }}</template>
               <template #at>{{ revokedAt }}</template>
               <template #key>
                 <span class="font-mono text-gray-900">{{ invitation.revoked_by.id }}</span>
