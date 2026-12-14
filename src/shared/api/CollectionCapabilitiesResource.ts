@@ -2,7 +2,8 @@ import type { JSONSchemaType } from 'ajv'
 
 /**
  * What one collection accepts: the fields it filters on, the fields it orders on, the fields a free
- * text `q` matches against, and the order it takes when the caller names none.
+ * text `q` matches against, the order it takes when the caller names none, and for a collection of
+ * events when each happened and how long it is kept.
  *
  * A field absent from it is a field the collection refuses, and a field present in it is admitted
  * under every operator it lists — which is what lets a filter bar be built from it rather than
@@ -14,6 +15,17 @@ export type CollectionCapabilitiesResource = {
   filters: CollectionFilterResource[]
   sorts: CollectionSortResource[]
   default_sort?: string | null
+  time?: CollectionTimeResource | null
+}
+
+/**
+ * The field holding when each item of a collection of events happened, and how long the collection
+ * keeps one, as an ISO 8601 duration. It is absent from a collection whose items are not events, and
+ * `retention` from one that keeps them for good.
+ */
+export type CollectionTimeResource = {
+  field: string
+  retention?: string | null
 }
 
 export type CollectionSearchResource = {
@@ -43,6 +55,21 @@ export type CollectionFilterValueResource = {
 export type CollectionSortResource = {
   field: string
   name: string
+}
+
+const collectionTimeResourceSchema: JSONSchemaType<CollectionTimeResource> = {
+  type: 'object',
+  properties: {
+    field: {
+      type: 'string'
+    },
+    retention: {
+      type: 'string',
+      nullable: true
+    }
+  },
+  required: ['field'],
+  additionalProperties: true
 }
 
 const collectionSearchResourceSchema: JSONSchemaType<CollectionSearchResource> = {
@@ -129,6 +156,10 @@ export const collectionCapabilitiesResourceSchema: JSONSchemaType<CollectionCapa
       },
       default_sort: {
         type: 'string',
+        nullable: true
+      },
+      time: {
+        ...collectionTimeResourceSchema,
         nullable: true
       }
     },

@@ -64,9 +64,10 @@ export function isTimeZone(zone: string): boolean {
   }
 }
 
-type Parts = 'date' | 'dateTime' | 'time'
+/** What a moment is written as: its day, its day and its time, or its time of day. */
+export type DateParts = 'date' | 'dateTime' | 'time'
 
-const ISO_PARTS: Record<Parts, Intl.DateTimeFormatOptions> = {
+const ISO_PARTS: Record<DateParts, Intl.DateTimeFormatOptions> = {
   date: { year: 'numeric', month: '2-digit', day: '2-digit' },
   dateTime: {
     year: 'numeric',
@@ -81,7 +82,7 @@ const ISO_PARTS: Record<Parts, Intl.DateTimeFormatOptions> = {
 
 // What `toLocaleDateString`, `toLocaleString` and `toLocaleTimeString` write when given no options,
 // which is how the panel wrote every date before a format could be chosen.
-const LANGUAGE_PARTS: Record<Parts, Intl.DateTimeFormatOptions> = {
+const LANGUAGE_PARTS: Record<DateParts, Intl.DateTimeFormatOptions> = {
   date: { year: 'numeric', month: 'numeric', day: 'numeric' },
   dateTime: {
     year: 'numeric',
@@ -97,7 +98,7 @@ const LANGUAGE_PARTS: Record<Parts, Intl.DateTimeFormatOptions> = {
 // A formatter is costly to build and a table draws a date per row, so each is built once.
 const formatters = new Map<string, Intl.DateTimeFormat>()
 
-function formatter(locale: string, parts: Parts, format: DateFormat, timeZone?: string) {
+function formatter(locale: string, parts: DateParts, format: DateFormat, timeZone?: string) {
   const key = [locale, parts, format, timeZone].join('|')
   let built = formatters.get(key)
   if (built === undefined) {
@@ -114,7 +115,7 @@ function formatter(locale: string, parts: Parts, format: DateFormat, timeZone?: 
  * a formatter rather than from the `Date`, since only a formatter knows the date in a zone other
  * than the browser's.
  */
-function formatIso(date: Date, parts: Parts, timeZone?: string): string {
+function formatIso(date: Date, parts: DateParts, timeZone?: string): string {
   const values: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = {}
   for (const part of formatter('en-US', parts, 'iso', timeZone).formatToParts(date)) {
     values[part.type] = part.value
@@ -124,12 +125,19 @@ function formatIso(date: Date, parts: Parts, timeZone?: string): string {
   return parts === 'date' ? day : parts === 'time' ? `${time}:${values.second}` : `${day} ${time}`
 }
 
-function formatParts(dateStr: string, parts: Parts): string {
+function formatParts(dateStr: string, parts: DateParts): string {
+  return formatMoment(parseApiDate(dateStr), parts)
+}
+
+/**
+ * Writes a moment the panel worked out itself, rather than one the API sent, in the operator's date
+ * format and zone: as a day, a day and a time, or a time of day.
+ */
+export function formatMoment(date: Date, parts: DateParts): string {
   const { format, timeZone: chosen } = display.value
   // The browser's zone is named rather than left to the formatter, so a formatter built before the
   // device changed zone is never the one a date is written with after.
   const timeZone = chosen ?? browserTimeZone()
-  const date = parseApiDate(dateStr)
   const text =
     format === 'iso'
       ? formatIso(date, parts, timeZone)
@@ -176,6 +184,32 @@ export function isoDateTime(dateStr: string): string {
  */
 export function toApiDateTime(date: Date): string {
   return date.toISOString().slice(0, 19)
+}
+
+/**
+ * A moment as the API reads a date and time, to the millisecond, for a bound that has to hold every
+ * timestamp the server wrote up to it: the server keeps the fraction of a second.
+ */
+export function toApiInstant(date: Date): string {
+  return date.toISOString().slice(0, 23)
+}
+
+// An ISO 8601 duration in days, hours, minutes and seconds, as the API writes one: `P90D`,
+// `PT36H`, `PT1.5S`. The API never writes years, months or weeks, whose length depends on the date.
+const ISO_DURATION = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/
+
+/**
+ * How many seconds an ISO 8601 duration the API sent lasts, or `undefined` for one written in
+ * another form than days, hours, minutes and seconds.
+ */
+export function isoDurationSeconds(duration: string): number | undefined {
+  const match = ISO_DURATION.exec(duration)
+  // The pattern's parts are all optional, so it also matches a `P` or a `T` naming no length.
+  if (!match || duration === 'P' || duration.endsWith('T')) {
+    return undefined
+  }
+  const [days, hours, minutes, seconds] = match.slice(1).map((part) => Number(part ?? 0))
+  return ((days * 24 + hours) * 60 + minutes) * 60 + seconds
 }
 
 /** How long from now until a date the API sent, in milliseconds: negative once it has passed. */
@@ -231,12 +265,34 @@ function zoneOffset(date: Date, timeZone: string): number {
   return wall - (date.getTime() - date.getMilliseconds())
 }
 
+/** The moment the clocks of [timeZone] read [wall], a time written as if it were UTC's. */
+function fromWallClock(wall: number, timeZone: string): Date {
+  // The offset is read again at the moment the first reading gives, so that a time on a day whose
+  // clocks change — the end of summer time — takes the offset in force at that time, not at the
+  // day's start.
+  const first = wall - zoneOffset(new Date(wall), timeZone)
+  return new Date(wall - zoneOffset(new Date(first), timeZone))
+}
+
 /** The last second of [day], written `YYYY-MM-DD`, on the clocks of [timeZone]. */
 export function endOfDay(day: string, timeZone: string): Date {
   const [year, month, date] = day.split('-').map(Number)
-  const wall = Date.UTC(year, month - 1, date, 23, 59, 59)
-  // The offset is read again at the moment the first reading gives, so that a day whose clocks
-  // change — the end of summer time — ends on the offset in force at its end, not at its start.
-  const first = wall - zoneOffset(new Date(wall), timeZone)
-  return new Date(wall - zoneOffset(new Date(first), timeZone))
+  return fromWallClock(Date.UTC(year, month - 1, date, 23, 59, 59), timeZone)
+}
+
+// A date and a time with no zone, as a `datetime-local` input writes one: `2026-12-14T10:00`, with
+// its seconds where they were typed.
+const WALL_CLOCK = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/
+
+/**
+ * The moment the clocks of [timeZone] read [value], a date and a time with no zone as an input
+ * writes one, or `undefined` where [value] is not one.
+ */
+export function wallClockIn(value: string, timeZone: string): Date | undefined {
+  const match = WALL_CLOCK.exec(value)
+  if (!match) {
+    return undefined
+  }
+  const [year, month, date, hour, minute, second] = match.slice(1).map((part) => Number(part ?? 0))
+  return fromWallClock(Date.UTC(year, month - 1, date, hour, minute, second), timeZone)
 }

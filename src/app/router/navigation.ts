@@ -36,7 +36,10 @@ export const navSections: NavSection[] = [
   },
   {
     label: 'nav.sectionDiagnostics',
-    entries: [{ name: 'sessions', label: 'nav.sessions' }]
+    entries: [
+      { name: 'sessions', label: 'nav.sessions' },
+      { name: 'securityEvents', label: 'nav.securityEvents' }
+    ]
   },
   {
     label: 'nav.sectionConfiguration',

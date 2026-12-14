@@ -12,8 +12,8 @@ import {
 } from '@/entities/session'
 import { CollectionPage, useCollection } from '@/features/browse-collection'
 import { SaEmptyValue, SaTableCell, SaTableHeader, SaTag } from '@sympauthy/design'
-import { DocHelpTooltip, RecordLink, TableRecord } from '@/shared/ui'
-import { userIdentifierLabel } from '@/entities/user'
+import { DocHelpTooltip, TableRecord } from '@/shared/ui'
+import { UserLink } from '@/entities/user'
 import { ClientLink } from '@/entities/client'
 import { formatDateTime, isoDateTime } from '@/shared/lib'
 
@@ -121,12 +121,7 @@ onMounted(async () => {
           truncate
           class="max-sm:mt-1 max-sm:basis-full"
         >
-          <RecordLink
-            v-if="session.user"
-            truncate
-            :name="userIdentifierLabel(session.user)"
-            :to="{ name: 'userDetail', params: { userId: session.user.user_id } }"
-          />
+          <UserLink v-if="session.user" truncate :user="session.user" />
           <SaTag v-else-if="session.signed_up" color="gray">
             {{ t('pages.sessions.signingUp') }}
           </SaTag>

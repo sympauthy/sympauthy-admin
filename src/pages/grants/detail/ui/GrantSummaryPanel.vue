@@ -7,7 +7,7 @@ import {
   SaSummaryField,
   SaTag
 } from '@sympauthy/design'
-import { DocHelpTooltip, RecordLink } from '@/shared/ui'
+import { DocHelpTooltip } from '@/shared/ui'
 import {
   grantStatusColor,
   grantStatusLabel,
@@ -15,7 +15,7 @@ import {
   type GrantDetailResource
 } from '@/entities/grant'
 import { ClientLink } from '@/entities/client'
-import { userIdentifierLabel } from '@/entities/user'
+import { UserLink } from '@/entities/user'
 import { formatDateTime } from '@/shared/lib'
 
 defineProps<{
@@ -47,12 +47,7 @@ const { t } = useI18n()
       <template #help>
         <DocHelpTooltip term="terms.grant.user" />
       </template>
-      <RecordLink
-        v-if="grant.user"
-        truncate
-        :name="userIdentifierLabel(grant.user)"
-        :to="{ name: 'userDetail', params: { userId: grant.user.user_id } }"
-      />
+      <UserLink v-if="grant.user" truncate :user="grant.user" />
       <SaEmptyValue v-else />
     </SaSummaryField>
     <SaSummaryField :label="t('pages.grantDetail.client')">

@@ -10,9 +10,10 @@ import {
   SaTableFilterPicker,
   SaTableEnd,
   SaTableFilters,
-  SaTableSort
+  SaTableSort,
+  SaTableTimeRange
 } from '@sympauthy/design'
-import { scrollParent } from '@/shared/lib'
+import { formatMoment, scrollParent } from '@/shared/lib'
 import { CommonButton } from '@/shared/ui'
 import type { Collection } from '../model/useCollection'
 
@@ -24,7 +25,8 @@ import type { Collection } from '../model/useCollection'
  * would have been.
  *
  * Everything but the columns comes from the collection it is handed: what can be searched, filtered
- * and ordered from the capability document, the paging and the order from what the caller asked. The
+ * and ordered from the capability document, the paging and the order from what the caller asked, and
+ * the time range of a list of events from its source. The
  * page writes its `header` and `rows` slots and nothing else; what the page lets an operator do is a
  * `SaPageActions`, which puts it in the bar naming the screen rather than in the row narrowing the
  * list.
@@ -114,11 +116,19 @@ onBeforeUnmount(() => {
              collection the server searches nothing on. A phone's controls fill theirs. -->
         <div v-else class="hidden flex-1 sm:block" />
 
+        <!-- Not a filter: a list of events is always read within one, which clearing the filters
+             leaves as it is. -->
+        <SaTableTimeRange
+          v-if="props.collection.timeRange"
+          :time-range="props.collection.timeRange"
+          :format="formatMoment"
+        />
         <SaTableFilterPicker :filters="props.collection.filters" />
         <SaTableSort :sort="props.collection.sort" />
 
         <!-- A list can have moved on since it was drawn, whatever it holds, so re-reading it is the
-             caller's without any page saying so. -->
+             caller's without any page saying so. A list of events is read again from its first
+             record, since a new moment shifts every row of it. -->
         <CommonButton
           collapse-label
           class="shrink-0"
@@ -126,7 +136,7 @@ onBeforeUnmount(() => {
           :label="t('common.collection.refresh')"
           :icon="ArrowPathIcon"
           :disabled="props.collection.loading"
-          @click="props.collection.fetch(props.collection.page)"
+          @click="props.collection.refresh()"
         />
       </template>
       <template #filters>

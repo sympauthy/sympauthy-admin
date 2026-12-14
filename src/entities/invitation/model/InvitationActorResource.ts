@@ -64,7 +64,7 @@ export function invitationActorName(actor: InvitationActorResource): string {
     return actor.display_name || actor.id
   }
   if (invitationActorIsBootstrap(actor)) {
-    return translateMessage('terms.invitation.actor.server')
+    return translateMessage('common.server')
   }
   return actor.id
 }

@@ -100,7 +100,7 @@ function isBootstrap(actor: InvitationActorResource | undefined): boolean {
                   <span class="text-gray-600">
                     {{
                       t('pages.invitationDetail.timeline.by', {
-                        actor: t('terms.invitation.actor.server')
+                        actor: t('common.server')
                       })
                     }}
                   </span>

@@ -22,9 +22,10 @@ the wire [`shared/api`](../src/shared/api) declares, and drawn by the design sys
 [Table](https://sympauthy.github.io/sympauthy-design/components/table),
 [TableFilters](https://sympauthy.github.io/sympauthy-design/components/table-filters),
 [TableSort](https://sympauthy.github.io/sympauthy-design/components/table-sort),
-[Pagination](https://sympauthy.github.io/sympauthy-design/components/pagination) and
-[TableEnd](https://sympauthy.github.io/sympauthy-design/components/table-end) own how each part
-looks and behaves. This standard owns what the panel hands them.
+[Pagination](https://sympauthy.github.io/sympauthy-design/components/pagination),
+[TableEnd](https://sympauthy.github.io/sympauthy-design/components/table-end) and
+[TableTimeRange](https://sympauthy.github.io/sympauthy-design/components/table-time-range) own how
+each part looks and behaves. This standard owns what the panel hands them.
 
 **The panel holds no list of filters.** Every field a collection can be narrowed by is read from
 that collection at runtime, because the set is the deployment's — its claims, its clients, its
@@ -41,10 +42,11 @@ it as a `CollectionCapabilitiesResource`. `useCollection` hands each part of it 
 | `sorts` | the `fields` of `useSaSort` |
 | `default_sort` | the `defaultKeys` of `useSaSort`, through `collectionSortKeys` |
 | `search.fields` | whether the collection is `searchable` |
+| `time.retention` | the `kept` of `useSaTimeRange` on [a list of events](#a-list-of-events) |
 
 **The document is requested beside the first page, never before it.** The first page carries no
-criteria, so nothing about it waits; `SaTableFilterPicker` and the search field appear when the
-document lands.
+criteria but the ones its source names, so nothing about it waits; `SaTableFilterPicker` and the
+search field appear when the document lands.
 
 **It is requested beside the first page of the screen asking for it.** It describes the collection
 rather than a row, so it reads the same under every parent — but the state that would keep it
@@ -72,9 +74,10 @@ the collection whole:
 | --- | --- | --- |
 | the table | `SaTable`, `fill` and `auto-page-size` | `loading`, `error`, `items`, `setSize` |
 | the search field | `SaInput`, in `#toolbar` | `searchable`, `query`, `setSearch` |
+| the time range, on a list of events | `SaTableTimeRange`, in `#toolbar` | `timeRange` |
 | adding a filter | `SaTableFilterPicker`, in `#toolbar` | `filters` |
 | the order on a phone | `SaTableSort`, in `#toolbar` | `sort` |
-| re-reading the list | `CommonButton`, in `#toolbar` | `fetch`, at the page displayed |
+| re-reading the list | `CommonButton`, in `#toolbar` | `refresh` |
 | the filters applied | `SaTableFilters`, in `#filters` | `filters`, and `total` in `#summary` |
 | the pager, from `sm:` | `SaPagination`, in `#footer` | `page`, `totalPages`, `size`, `total`, `fetch` |
 | the end of the list, below `sm:` | `SaTableEnd`, after `#rows` | `hasMore`, `moreLoading`, `moreError`, `total`, `fetchMore` |
@@ -84,8 +87,8 @@ forwards them to `SaTable`'s `#header`, `#rows` and `#empty`, and [the page layo
 standard](page-layout-standard.md#table-rows) says what a row holds.
 
 **The feature's `index.ts` publishes what a page names** — `useCollection`, `CollectionPage`. From
-the package a page names `SaTableHeader`, `SaTableCell` and `SaTableActions`, and never what the
-table above lists.
+the package a page names `SaTableHeader`, `SaTableCell`, `SaTableActions` and `SaTableTime`, and
+never what the table above lists.
 
 **A column over a field of the collection hands its `SaTableHeader` `sorting`, `field` and
 `filtered`, and any other column none of them.** A field the document does not order on draws
@@ -136,21 +139,30 @@ other way.
 are the package's own.
 
 **`collectionQueryParams` is the only thing that writes the grammar.** A bare `field=` for `eq` and
-a dotted suffix for everything else, `in` comma-separated, `sort` an ordered list each descending
-under a leading `-`, `q` the free text. Nothing else builds a query parameter.
+a dotted suffix for everything else, `in` comma-separated, a parameter repeated for each criterion
+over one field and operator, `sort` an ordered list each descending under a leading `-`, `q` the
+free text. Nothing else builds a query parameter.
 
-**It reads what is answerable: `filters.complete` and `sort.asked`.** A filter still being filled
-would be a `400` while the operator is typing, and the comma an `in` travels under stays in this one
-place, so no operator learns the separator.
+**It reads what is answerable: `filters.complete` and `sort.asked`,** or `sort.keys` where the
+source names its own order. A filter still being filled would be a `400` while the operator is
+typing, and the comma an `in` travels under stays in this one place, so no operator learns the
+separator.
 
 **`is_null` is offered as *is empty* and sends `true`.** The panel does not offer its other half; a
 caller wanting *carries any value* writes the query string themselves.
+
+**A date and a time a filter names is read on the clock the panel writes dates in, and sent in
+UTC.** The operator types it against the rows drawn in the zone they chose, and every timestamp the
+server holds is UTC.
 
 **A filter or a search is asked of the server once it has settled**, after `CRITERIA_DELAY_IN_MS`.
 The order, the pager and `setSize` are each one deliberate act and are not delayed.
 
 **A change of filter, search or order asks for the first page.** A narrowed collection has a
 different first page, so the one being read is never the one to come back to.
+
+**Refresh reads the page displayed.** A list of events reads its first record again instead, as
+[below](#a-list-of-events).
 
 **Only the last request asked for is painted.** A debounced filter and a press on the pager can be
 in flight together, and the one that answers last is not the one the caller is waiting for.
@@ -254,6 +266,31 @@ it, so the language a document is named in and the language around it are the sa
 **No `collection.*` error code is in the bundle.** The panel builds its query from the document, so
 one of those is a panel bug and the server's own sentence is what says so.
 
+## A list of events
+
+**A collection whose items are events is read within a time range, always set.** Its source names
+the field in `time`, `useCollection` holds a `useSaTimeRange` over it, and `CollectionPage` draws
+the `SaTableTimeRange` after the search field. The range is not a filter: it never joins the band,
+and a filter on the same field narrows the list within it.
+
+**It is read up to the moment the server answered its first page.** That page sends the field `gte`
+the range's start, and its answer's `Date` header fixes the end, to the last millisecond of that
+second: the pages turned, resized or grown after it send `lte` that end, so an event written
+meanwhile shifts none of them. The end is the server's clock, which every event's time is written
+on; the start is the browser's, since no answer has come yet when the first page is asked for.
+
+**Loading, Refresh, choosing a range, changing a filter, the search or the order, and crossing `sm:`
+read from the first record again**, from a range's start worked out anew and up to a new end. A new
+end shifts every row, so the page displayed would no longer hold what was being read.
+
+**The source names the field rather than reading the document's `time`**, so the first page is read
+within its range before the document lands. It is the collection's contract, as
+`/admin/audit-events`'s `time` is.
+
+**A source may name its own `order`,** which takes the place of the document's `default_sort` and
+is sent with every read, since the server falls back to its own. The security events read newest
+first, where the collection publishes oldest first.
+
 ## A collection under a record
 
 **A collection under a record is one of the views of that record.** [The page layout
@@ -314,7 +351,16 @@ operator add or hide one.
 removed ahead of the rows a phone has read shifts the next page by one, and a row is repeated or
 skipped. The design system grows a phone's list anyway, since a pager makes a phone hop from page to
 page, and the panel accepts the drift there: on a phone, a page is 20 rows of a list an operator
-re-reads by refreshing. Keyset pagination on the server is what would end it.
+re-reads by refreshing. Keyset pagination on the server is what would end it. A list of events
+holds still against the events written after its end, but not against those the server deletes once
+they are no longer kept: read oldest first within a range reaching back that far, those are the rows
+ahead of the ones read.
+
+**A range a person types.** The design system offers none, so a list of events is narrowed to one by
+two filters on its time field, within the range the menu sets.
+
+**Agreeing the browser's clock with the server's.** A range's start is worked out on the browser's,
+so a clock minutes away moves it by as much, which the shortest range, an hour, barely notices.
 
 ---
 

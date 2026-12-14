@@ -41,9 +41,18 @@
       "capabilitiesFailed": "The filters of this list could not be read. The records below are complete.",
       "refresh": "Refresh"
     },
-    "missingScopes": "Your token is not granted {scopes}."
+    "missingScopes": "Your token is not granted {scopes}.",
+    "server": "SympAuthy"
   },
   "terms": {
+    "auditEvent": {
+      "status": {
+        "values": {
+          "success": "Succeeded",
+          "failure": "Failed"
+        }
+      }
+    },
     "claim": {
       "kind": {
         "values": {
@@ -164,7 +173,6 @@
         }
       },
       "actor": {
-        "server": "SympAuthy",
         "values": {
           "admin": "Administrator",
           "client": "Client",
@@ -447,6 +455,7 @@
     "invitations": "Invitations",
     "grants": "Grants",
     "sessions": "Sessions",
+    "securityEvents": "Security events",
     "preferences": "Preferences"
   },
   "logoutDialog": {
@@ -945,6 +954,46 @@
       "signingUp": "Signing up",
       "search": "Search by IP, user agent or client",
       "empty": "No interactive flow session is in flight. This is a live view rather than a history — expired sessions are collected every fifteen minutes, so a session that has finished may already be gone."
+    },
+    "securityEvents": {
+      "title": "Security events",
+      "event": "Event",
+      "outcome": "Outcome",
+      "reason": "Reason",
+      "about": "About",
+      "actor": {
+        "label": "Done by",
+        "help": "A person an event names, here or under About, is read as their account is now rather than as it was when the event was written, so an address changed since shows its new value."
+      },
+      "time": "Time",
+      "search": "Search by account, client, address or event ID",
+      "empty": "No security event matches.",
+      "noReason": "None",
+      "notProven": "Not proven",
+      "through": "through {client}",
+      "events": {
+        "signedIn": "Signed in",
+        "signInRefused": "Sign-in refused",
+        "clientAuthenticationRefused": "Client authentication refused",
+        "grantRevoked": "Grant revoked",
+        "actingAsPerson": "Acting as the person",
+        "accountCreated": "Account created",
+        "accountUpdated": "Account updated",
+        "passwordReset": "Password reset",
+        "passwordResetRefused": "Password reset refused",
+        "secondFactorEnrolled": "Second factor enrolled",
+        "secondFactorRemoved": "Second factor removed",
+        "scopesConsented": "Scopes consented",
+        "consentRevoked": "Consent revoked",
+        "invitationCreated": "Invitation created",
+        "invitationRevoked": "Invitation revoked"
+      },
+      "reasons": {
+        "wrongClientSecret": "Wrong client secret",
+        "wrongResetCode": "Wrong reset code",
+        "wrongCredentials": "Wrong credentials",
+        "accountDisabled": "Account disabled"
+      }
     },
     "sessionDetail": {
       "title": "Session",
