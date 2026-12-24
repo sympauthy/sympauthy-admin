@@ -98,21 +98,25 @@ an `api.unauthorized` error rather than throwing, so the screen that made it sho
 
 **A session lost outside a request is caught by `App.vue`**, which watches the store and redirects
 to the authorization server when an authenticated user becomes an anonymous one — a renewal that
-failed in the background, or a sign-out elsewhere.
+failed in the background, or a sign-out elsewhere. A sign-out the operator asked for in the panel
+is not one: the store marks it `signingOut`, and the watch leaves its navigation alone.
 
-**Signing out is a redirect to the server's end-session endpoint.** The sidebar calls
-`authStore.signout()`, which sends the ID token as `id_token_hint`; the server revokes the grant it
-belongs to and returns the operator to `post_logout_redirect_uri`, the panel's home, which it lists
-for its own admin client.
+**Signing out is a redirect to the server's end-session endpoint.** The sidebar and the no-access
+page call `authStore.signout()`, which sends the ID token as `id_token_hint`; the server revokes the
+grant it belongs to and returns the operator to `post_logout_redirect_uri`, the panel's home, which
+it lists for its own admin client.
 
-**A sign-out that fails is logged, and ends as a lost session.** oidc-client-ts drops the stored user
-before it builds the request, so a server publishing no `end_session_endpoint` — one older than
-[sympauthy#786](https://github.com/sympauthy/sympauthy/pull/786) — leaves the panel without a token
-either way. `App.vue` then redirects to the authorization server as above, and the grant, which the
-server was never told about, is not revoked.
+**A sign-out that fails is logged, and the store signs in again from `/`.** It removes the stored
+user first, which oidc-client-ts has mostly done already: a server publishing no
+`end_session_endpoint` — one older than
+[sympauthy#786](https://github.com/sympauthy/sympauthy/pull/786) — fails after the library removed
+it. The redirect waits for the library to give up, since giving up calls `window.stop()`. The grant,
+which the server was never told about, is not revoked.
 
-**Signed out is drawn as a spinner, never as an empty page**, since the panel is then either loading
-the store or on its way to the authorization server.
+**A route of the shell with nobody signed in draws a spinner, never an empty page.** The panel is
+loading the store or on its way to the authorization server, and a redirect that fails leaves the
+spinner until a reload. A route outside the shell, such as the no-access page, stays drawn until the
+redirect leaves it.
 
 ## What the token granted
 
