@@ -8,19 +8,16 @@ import { SaSpinner, SaTooltipProvider } from '@sympauthy/design'
 const route = useRoute()
 const authStore = useAuthStore()
 
-const showLayout = computed(() => {
-  return route.meta.noLayout !== true && authStore.isAuthenticated
-})
+// A route of the shell with nobody signed in is waiting on the store, or on the redirect to the
+// authorization server, so it draws a spinner rather than an empty page.
+const showLoading = computed(() => !authStore.isAuthenticated)
 
-const showLoading = computed(() => {
-  return route.meta.noLayout !== true && !authStore.isAuthenticated && authStore.loading
-})
-
-// Redirect to login when the user session is lost (e.g. failed token refresh)
+// Redirect to login when the user session is lost (e.g. failed token refresh). A sign-out the
+// operator asked for is not one: it navigates on its own, and a second redirect would race it.
 watch(
   () => authStore.isAuthenticated,
   (isAuthenticated, wasAuthenticated) => {
-    if (wasAuthenticated && !isAuthenticated) {
+    if (wasAuthenticated && !isAuthenticated && !authStore.signingOut) {
       authStore.signinRedirect(route.fullPath)
     }
   }
@@ -37,7 +34,7 @@ watch(
       <SaSpinner size="lg" />
     </div>
 
-    <AdminLayout v-else-if="showLayout">
+    <AdminLayout v-else>
       <RouterView />
     </AdminLayout>
   </SaTooltipProvider>

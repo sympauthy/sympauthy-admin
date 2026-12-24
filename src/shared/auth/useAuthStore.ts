@@ -7,7 +7,8 @@ export const useAuthStore = defineStore('auth', () => {
   const authService = new AuthService()
   const user = ref<AuthUser | null>(null)
   const initialized = ref(false)
-  const loading = ref(true)
+  /** Set once the operator asked to sign out, so the session it ends is not taken for one lost. */
+  const signingOut = ref(false)
 
   const isAuthenticated = computed(() => user.value !== null)
   /** The `sub` of the signed-in operator, which keys what the browser keeps for each of them. */
@@ -55,7 +56,6 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     initialized.value = true
-    loading.value = false
   }
 
   /** The operator this browser holds a session for, signed in or not yet renewed. */
@@ -86,8 +86,18 @@ export const useAuthStore = defineStore('auth', () => {
     return state?.targetUrl ?? '/'
   }
 
+  /**
+   * Sign out through the server, or, when that fails, sign in again from the panel's root.
+   *
+   * The sign-in waits for the library to give up, since giving up stops whatever the page was
+   * loading, a redirect already under way included.
+   */
   async function signout(): Promise<void> {
-    await authService.signout()
+    signingOut.value = true
+    if (!(await authService.signout())) {
+      user.value = null
+      await authService.signinRedirect()
+    }
   }
 
   async function makeAuthorizationHeaders(
@@ -100,7 +110,7 @@ export const useAuthStore = defineStore('auth', () => {
   return {
     user,
     initialized,
-    loading,
+    signingOut,
     isAuthenticated,
     userId,
     userName,

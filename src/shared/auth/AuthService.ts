@@ -122,8 +122,24 @@ export class AuthService {
     return await this.userManager.signinRedirectCallback()
   }
 
-  async signout(): Promise<void> {
-    await this.userManager.signoutRedirect()
+  /**
+   * Redirect to the server's end-session endpoint, or log why it could not and answer `false` with
+   * the stored user removed.
+   *
+   * The library removes the user before it builds the request, so most failures have done that
+   * already; removing it again covers the ones before.
+   */
+  async signout(): Promise<boolean> {
+    try {
+      await this.userManager.signoutRedirect()
+      return true
+    } catch (error) {
+      console.error('Sign-out failed.', error)
+      await this.userManager
+        .removeUser()
+        .catch((removeError) => console.error('Removing the user failed.', removeError))
+      return false
+    }
   }
 
   /**
