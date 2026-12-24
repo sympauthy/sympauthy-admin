@@ -10,6 +10,7 @@ export type ClientDetailResource = {
   client_id: string
   display_name?: string | null
   type: string
+  kind: string
   audience_id: string
   allowed_scopes?: string[]
   default_scopes: string[]
@@ -47,6 +48,9 @@ export const clientDetailResourceSchema: JSONSchemaType<ClientDetailResource> = 
       nullable: true
     },
     type: {
+      type: 'string'
+    },
+    kind: {
       type: 'string'
     },
     audience_id: {
@@ -94,6 +98,7 @@ export const clientDetailResourceSchema: JSONSchemaType<ClientDetailResource> = 
   required: [
     'client_id',
     'type',
+    'kind',
     'audience_id',
     'default_scopes',
     'allowed_return_uris',

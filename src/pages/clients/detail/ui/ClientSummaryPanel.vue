@@ -17,12 +17,18 @@ const { t } = useI18n()
 const typeCaption = computed(() =>
   translateMessageOr(`pages.clientDetail.typeCaption.${props.client.type}`, '')
 )
+
+// Whose consent the client acts under, under its kind, as the type is captioned.
+const kindCaption = computed(() =>
+  translateMessageOr(`pages.clientDetail.kindCaption.${props.client.kind}`, '')
+)
 </script>
 
 <template>
-  <!-- What the client is and how it signs a person in: its identifier, its type, the audience it
-       belongs to and the flow it sends a person through, which the canvas lifts out of the
-       authorization section beside the three. -->
+  <!-- What the client is and how it signs a person in: its identifier, its type, its kind, the
+       audience it belongs to and the flow it sends a person through, which the canvas lifts out of
+       the authorization section beside the others. The kind is the configuration's word, shown as
+       the API spells it. -->
   <SaSummaryCard>
     <SaSummaryField mono :label="t('pages.clientDetail.clientId')">
       <SaCopyableValue :value="client.client_id" :label="t('pages.clientDetail.copyClientId')" />
@@ -33,6 +39,14 @@ const typeCaption = computed(() =>
       </template>
       {{ clientTypeLabel(client.type) }}
       <span v-if="typeCaption" class="block text-xs text-gray-500">{{ typeCaption }}</span>
+    </SaSummaryField>
+    <!-- Monospace on the value alone: a mono field cuts its whole value, caption included. -->
+    <SaSummaryField :label="t('pages.clientDetail.kind')">
+      <template #help>
+        <DocHelpTooltip term="terms.client.kind" />
+      </template>
+      <span class="font-mono">{{ client.kind }}</span>
+      <span v-if="kindCaption" class="block text-xs text-gray-500">{{ kindCaption }}</span>
     </SaSummaryField>
     <!-- An audience has no screen, so it stays plain text, cut by the field itself. -->
     <SaSummaryField mono :label="t('common.audience')">

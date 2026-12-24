@@ -41,7 +41,15 @@ onMounted(async () => {
       </SaTableHeader>
       <SaTableHeader fit hidden-below="sm">
         {{ t('terms.audience.registrationMode.label') }}
-        <DocHelpTooltip term="terms.audience.registrationMode" />
+        <template #help>
+          <DocHelpTooltip term="terms.audience.registrationMode" />
+        </template>
+      </SaTableHeader>
+      <SaTableHeader fit hidden-below="sm">
+        {{ t('terms.audience.firstPartyConsent.label') }}
+        <template #help>
+          <DocHelpTooltip term="terms.audience.firstPartyConsent" />
+        </template>
       </SaTableHeader>
       <SaTableHeader
         fit
@@ -61,6 +69,15 @@ onMounted(async () => {
         </SaTableCell>
         <SaTableCell :label="t('terms.audience.registrationMode.label')" fit hidden-below="sm">
           <AudienceRegistrationModeTag :audience="audience" />
+        </SaTableCell>
+        <!-- The configuration's word, shown as the API spells it. -->
+        <SaTableCell
+          :label="t('terms.audience.firstPartyConsent.label')"
+          fit
+          mono
+          hidden-below="sm"
+        >
+          {{ audience.first_party_consent }}
         </SaTableCell>
         <SaTableCell :label="t('pages.audiences.clientsCount')" fit hidden-below="sm">
           {{ audience.clients_count }}

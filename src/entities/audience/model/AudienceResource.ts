@@ -5,6 +5,7 @@ export type AudienceResource = {
   token_audience: string
   sign_up_enabled: boolean
   invitation_enabled: boolean
+  first_party_consent: string
   clients_count: number
 }
 
@@ -23,6 +24,9 @@ export const audienceResourceSchema: JSONSchemaType<AudienceResource> = {
     invitation_enabled: {
       type: 'boolean'
     },
+    first_party_consent: {
+      type: 'string'
+    },
     clients_count: {
       type: 'number'
     }
@@ -32,6 +36,7 @@ export const audienceResourceSchema: JSONSchemaType<AudienceResource> = {
     'token_audience',
     'sign_up_enabled',
     'invitation_enabled',
+    'first_party_consent',
     'clients_count'
   ],
   additionalProperties: true

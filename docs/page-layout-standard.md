@@ -236,6 +236,10 @@ that does: filled blue, ringed purple, or ink for a client's own. A `ScopeTypeLe
 the section's title names all three, whichever the section draws, so the key reads the same on
 every record — a client's allowed and default scopes, a grant's three sets.
 
+**Scopes told apart by anything but their type are grouped under words, never by a look of their
+own.** A second meaning on the tag would clash with the key above: a consent's scopes read under
+*By the person* and *Automatically*, the words a grant's consented scopes are qualified by.
+
 **Records are not a section.** A paged set of them is a collection, and a collection is a tab of its
 own — [the collection standard](collection-standard.md#a-collection-under-a-record) says how one
 hangs off a record.
