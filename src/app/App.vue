@@ -12,8 +12,10 @@ const showLayout = computed(() => {
   return route.meta.noLayout !== true && authStore.isAuthenticated
 })
 
+// Signed out is never a screen of its own: it is the store loading, or the redirect to the
+// authorization server under way, so it is drawn as one spinner rather than an empty page.
 const showLoading = computed(() => {
-  return route.meta.noLayout !== true && !authStore.isAuthenticated && authStore.loading
+  return route.meta.noLayout !== true && !authStore.isAuthenticated
 })
 
 // Redirect to login when the user session is lost (e.g. failed token refresh)

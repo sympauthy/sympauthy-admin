@@ -122,8 +122,19 @@ export class AuthService {
     return await this.userManager.signinRedirectCallback()
   }
 
+  /**
+   * Redirect to the server's end-session endpoint, or log why it could not.
+   *
+   * The library drops the stored user before it builds the request, so a sign-out that fails has
+   * already signed the operator out of the panel, and what follows is the redirect to sign in that
+   * any lost session gets.
+   */
   async signout(): Promise<void> {
-    await this.userManager.signoutRedirect()
+    try {
+      await this.userManager.signoutRedirect()
+    } catch (error) {
+      console.error('Sign-out failed.', error)
+    }
   }
 
   /**

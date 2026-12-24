@@ -101,7 +101,18 @@ to the authorization server when an authenticated user becomes an anonymous one 
 failed in the background, or a sign-out elsewhere.
 
 **Signing out is a redirect to the server's end-session endpoint.** The sidebar calls
-`authStore.signout()`, and the server decides where the operator lands.
+`authStore.signout()`, which sends the ID token as `id_token_hint`; the server revokes the grant it
+belongs to and returns the operator to `post_logout_redirect_uri`, the panel's home, which it lists
+for its own admin client.
+
+**A sign-out that fails is logged, and ends as a lost session.** oidc-client-ts drops the stored user
+before it builds the request, so a server publishing no `end_session_endpoint` — one older than
+[sympauthy#786](https://github.com/sympauthy/sympauthy/pull/786) — leaves the panel without a token
+either way. `App.vue` then redirects to the authorization server as above, and the grant, which the
+server was never told about, is not revoked.
+
+**Signed out is drawn as a spinner, never as an empty page**, since the panel is then either loading
+the store or on its way to the authorization server.
 
 ## What the token granted
 

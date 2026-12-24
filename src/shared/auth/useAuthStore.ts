@@ -7,7 +7,6 @@ export const useAuthStore = defineStore('auth', () => {
   const authService = new AuthService()
   const user = ref<AuthUser | null>(null)
   const initialized = ref(false)
-  const loading = ref(true)
 
   const isAuthenticated = computed(() => user.value !== null)
   /** The `sub` of the signed-in operator, which keys what the browser keeps for each of them. */
@@ -55,7 +54,6 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     initialized.value = true
-    loading.value = false
   }
 
   /** The operator this browser holds a session for, signed in or not yet renewed. */
@@ -100,7 +98,6 @@ export const useAuthStore = defineStore('auth', () => {
   return {
     user,
     initialized,
-    loading,
     isAuthenticated,
     userId,
     userName,
