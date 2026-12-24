@@ -31,10 +31,10 @@ export class ConsentApi extends AbstractApi {
 
   async revokeConsent(
     userId: string,
-    audienceId: string
+    consentId: string
   ): Promise<SuccessApiResponse<void> | ErrorApiResponse> {
     return this.delete({
-      path: `/api/v1/admin/users/${userId}/consents/${audienceId}`
+      path: `/api/v1/admin/users/${userId}/consents/${consentId}`
     })
   }
 }

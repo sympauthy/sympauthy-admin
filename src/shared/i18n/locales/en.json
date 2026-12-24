@@ -96,6 +96,11 @@
           "public": "Public",
           "confidential": "Confidential"
         }
+      },
+      "kind": {
+        "help": "Whose consent a client acts under. A first_party client, written first-party in the configuration, is one of the audience's own applications: it shares the one consent the audience's first-party clients hold, so what the person agreed to through any of them covers the others. A third_party client, written third-party, is an outside party: the person consents to it on its own, on the consent page, whenever it asks for a scope they have not given it yet. See {link} for details.",
+        "helpLinkText": "consent documentation",
+        "helpLinkUrl": "https://sympauthy.github.io/functional/consent.html"
       }
     },
     "scope": {
@@ -132,7 +137,7 @@
     },
     "audience": {
       "id": {
-        "help": "An audience is a group of clients sharing one pool of the person's consents: a consent given through any of them covers them all, and every token issued for one names the audience in its aud claim. A client belongs to exactly one. See {link} for details.",
+        "help": "An audience is a group of clients, and every token issued for one names the audience in its aud claim. Its first-party clients share one consent of the person, so a scope agreed to through any of them covers them all; a third-party client of the audience is consented to on its own. A client belongs to exactly one. See {link} for details.",
         "helpLinkText": "audiences documentation",
         "helpLinkUrl": "https://sympauthy.github.io/functional/audience.html"
       },
@@ -147,6 +152,12 @@
           "invitationOnly": "invitation-only",
           "closed": "closed"
         }
+      },
+      "firstPartyConsent": {
+        "label": "First-party consent",
+        "help": "How the person's consent to the audience's first-party clients is obtained. automatic gives it without a page, for every scope a client asks for; prompted shows the consent page for the scopes the person has not consented to yet. A third-party client of the audience is always asked, whatever this says. See {link} for details.",
+        "helpLinkText": "consent documentation",
+        "helpLinkUrl": "https://sympauthy.github.io/functional/consent.html"
       }
     },
     "invitation": {
@@ -537,6 +548,11 @@
       "typeCaption": {
         "public": "No secret; proves itself with PKCE",
         "confidential": "Authenticates with its own secret"
+      },
+      "kind": "Kind",
+      "kindCaption": {
+        "first_party": "Shares its audience's consent",
+        "third_party": "Consented to on its own, always asked"
       },
       "grantTypes": {
         "label": "Grant types",
@@ -1027,29 +1043,40 @@
     },
     "userConsents": {
       "title": "Consents",
-      "summary": "Scopes the user agreed to disclose to an audience.",
+      "summary": "Scopes the user agreed to disclose, to an audience's first-party clients or to a third-party client.",
       "about": "About consents",
-      "help": "A consent is the person's agreement to disclose some of their claims to an audience, given in the flow when a client asked for a scope. Every client of that audience reads it, and revoking it asks the person again the next time one of them needs the scope. See {link} for details.",
+      "help": "A consent is the person's agreement to disclose some of their claims, given in the flow when a client asked for a scope. The first-party clients of an audience share one consent, so what the person agreed to through any of them covers the others; a third-party client holds a consent of its own, which no other client reads. See {link} for details.",
       "helpLinkText": "consents documentation",
       "helpLinkUrl": "https://sympauthy.github.io/functional/consent.html",
       "client": {
         "label": "Client",
-        "help": "The client whose authorization request last updated this consent. The consent itself belongs to the audience and every client in it reads the same one, so this names who prompted the person rather than who holds what they agreed to. See {link} for details.",
+        "firstParty": "First-party clients",
+        "help": "Whom the consent was given to: a third-party client, which holds it alone, or the first-party clients of its audience, which share it. The client that last prompted the person for it is named under Last updated. See {link} for details.",
         "helpLinkText": "audience and consent documentation",
         "helpLinkUrl": "https://sympauthy.github.io/functional/audience.html#how-audiences-affect-consent"
       },
       "scopes": {
         "label": "Consented scopes",
-        "help": "The scopes the person agreed to disclose to this audience. A grantable scope is never one of them — this deployment's granting rules decide those as a token is issued — so a client may hold scopes that appear nowhere here. See {link} for details.",
+        "help": "The scopes the person agreed to disclose under this consent. By the person are those they accepted on the consent page; Automatically are those consented without one, which the person is asked for wherever the consent page is shown. A grantable scope is never one of them — this deployment's granting rules decide those as a token is issued — so a client may hold scopes that appear nowhere here. See {link} for details.",
         "helpLinkText": "scope granting rules documentation",
         "helpLinkUrl": "https://sympauthy.github.io/functional/user_authorization.html#scope-granting-rules"
       },
       "empty": "No active consents.",
       "consentedAt": "Consented at",
+      "lastUpdated": "Last updated",
+      "updatedThrough": "through {client}",
       "actions": "Actions",
+      "record": {
+        "firstParty": "the first-party clients of {audience}",
+        "thirdParty": "{client} in {audience}"
+      },
       "revoke": "Revoke consent…",
       "revokeTitle": "Revoke this consent?",
-      "revokeDescription": "The person is asked to agree again the next time a client of this audience needs one of these scopes.",
+      "revokeDescription": {
+        "firstParty": "The grants opened under this consent are revoked with it, and the first-party clients of {audience} lose what the person agreed to.",
+        "thirdParty": "The grants opened under this consent are revoked with it, and {client} loses what the person agreed to.",
+        "thirdPartyAskedAgain": "The grants opened under this consent are revoked with it, and {client} loses what the person agreed to. The person is asked again the next time {client} asks for one of these scopes while it stays third-party."
+      },
       "revokeConfirm": "Revoke consent",
       "search": "Search by scope"
     },
