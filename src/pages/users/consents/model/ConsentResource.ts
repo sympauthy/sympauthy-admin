@@ -57,11 +57,22 @@ export const consentResourceSchema: JSONSchemaType<ConsentResource> = {
   additionalProperties: true
 }
 
+/** How the scopes of a group were given: accepted by the person on the consent page, or not. */
+export interface ConsentScopeGroup {
+  by: 'user' | 'auto'
+  scopes: string[]
+}
+
 /**
- * The scopes of `consent` the server holds automatically: those the person never accepted on the
- * consent page, and is asked for wherever that page is shown.
+ * The scopes of `consent` grouped by how they were given, leaving out a group holding none: those
+ * the person accepted on the consent page, then those consented automatically, which the person is
+ * asked for wherever that page is shown.
  */
-export function consentAutomaticScopes(consent: ConsentResource): string[] {
+export function consentScopeGroups(consent: ConsentResource): ConsentScopeGroup[] {
   const byPerson = new Set(consent.user_consented_scopes)
-  return consent.scopes.filter((scope) => !byPerson.has(scope))
+  const groups: ConsentScopeGroup[] = [
+    { by: 'user', scopes: consent.user_consented_scopes },
+    { by: 'auto', scopes: consent.scopes.filter((scope) => !byPerson.has(scope)) }
+  ]
+  return groups.filter((group) => group.scopes.length > 0)
 }

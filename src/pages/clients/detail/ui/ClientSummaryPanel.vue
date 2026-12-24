@@ -40,14 +40,13 @@ const kindCaption = computed(() =>
       {{ clientTypeLabel(client.type) }}
       <span v-if="typeCaption" class="block text-xs text-gray-500">{{ typeCaption }}</span>
     </SaSummaryField>
-    <SaSummaryField mono :label="t('pages.clientDetail.kind')">
+    <!-- Monospace on the value alone: a mono field cuts its whole value, caption included. -->
+    <SaSummaryField :label="t('pages.clientDetail.kind')">
       <template #help>
         <DocHelpTooltip term="terms.client.kind" />
       </template>
-      {{ client.kind }}
-      <span v-if="kindCaption" class="block font-sans text-xs text-gray-500">
-        {{ kindCaption }}
-      </span>
+      <span class="font-mono">{{ client.kind }}</span>
+      <span v-if="kindCaption" class="block text-xs text-gray-500">{{ kindCaption }}</span>
     </SaSummaryField>
     <!-- An audience has no screen, so it stays plain text, cut by the field itself. -->
     <SaSummaryField mono :label="t('common.audience')">

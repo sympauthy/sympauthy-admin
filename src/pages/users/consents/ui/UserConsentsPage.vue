@@ -4,9 +4,9 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ConsentApi } from '../api/ConsentApi'
 import type { ConsentListResource } from '../model/ConsentListResource'
-import { type ConsentResource, consentAutomaticScopes } from '../model/ConsentResource'
+import { type ConsentResource, consentScopeGroups } from '../model/ConsentResource'
 import { getErrorMessage, isSuccess } from '@/shared/api'
-import { ClientLink, ClientTableRecord, clientReferenceName } from '@/entities/client'
+import { ClientTableRecord, ClientThrough, clientReferenceName } from '@/entities/client'
 import { grantConsentedByLabel } from '@/entities/grant'
 import { ScopeTag } from '@/entities/scope'
 import { formatDateTime } from '@/shared/lib'
@@ -52,7 +52,10 @@ function consentRecordName(consent: ConsentResource): string {
     : t('pages.userConsents.record.firstParty', { audience: consent.audience_id })
 }
 
+// The consent stays the target once the dialog is closed, so the dialog keeps saying what it would
+// revoke while it animates out; whether it is open is its own flag.
 const revokeTarget = ref<ConsentResource | null>(null)
+const revokeOpen = ref(false)
 const revokeLoading = ref(false)
 const revokeError = ref<string | null>(null)
 
@@ -71,9 +74,14 @@ const revokeDescription = computed(() => {
     : t('pages.userConsents.revokeDescription.thirdParty', { client })
 })
 
-function onCancelRevoke() {
-  revokeTarget.value = null
+function onRevoke(consent: ConsentResource) {
+  revokeTarget.value = consent
   revokeError.value = null
+  revokeOpen.value = true
+}
+
+function onCancelRevoke() {
+  revokeOpen.value = false
 }
 
 // The list is read again at the page it is displaying rather than from the first, so revoking the
@@ -87,7 +95,7 @@ async function confirmRevoke(): Promise<void> {
   revokeLoading.value = false
 
   if (isSuccess(response)) {
-    revokeTarget.value = null
+    revokeOpen.value = false
     await consents.fetch(consents.page)
   } else {
     revokeError.value = getErrorMessage(response)
@@ -167,26 +175,10 @@ onMounted(async () => {
           class="max-sm:mt-1 max-sm:basis-full"
         >
           <div v-if="consent.scopes.length > 0" class="space-y-1.5">
-            <div v-if="consent.user_consented_scopes.length > 0">
-              <span class="block text-xs text-gray-500">{{ grantConsentedByLabel('user') }}</span>
+            <div v-for="group in consentScopeGroups(consent)" :key="group.by">
+              <span class="block text-xs text-gray-500">{{ grantConsentedByLabel(group.by) }}</span>
               <div class="mt-0.5 flex flex-wrap gap-1">
-                <ScopeTag
-                  v-for="scope in consent.user_consented_scopes"
-                  :key="scope"
-                  type="consentable"
-                >
-                  {{ scope }}
-                </ScopeTag>
-              </div>
-            </div>
-            <div v-if="consentAutomaticScopes(consent).length > 0">
-              <span class="block text-xs text-gray-500">{{ grantConsentedByLabel('auto') }}</span>
-              <div class="mt-0.5 flex flex-wrap gap-1">
-                <ScopeTag
-                  v-for="scope in consentAutomaticScopes(consent)"
-                  :key="scope"
-                  type="consentable"
-                >
+                <ScopeTag v-for="scope in group.scopes" :key="scope" type="consentable">
                   {{ scope }}
                 </ScopeTag>
               </div>
@@ -201,24 +193,13 @@ onMounted(async () => {
              authorization, so it reads under it. -->
         <SaTableCell :label="t('pages.userConsents.lastUpdated')" fit class="max-sm:mt-1">
           {{ formatDateTime(consent.updated_at) }}
-          <i18n-t
-            keypath="pages.userConsents.updatedThrough"
-            tag="span"
-            scope="global"
-            class="flex min-w-0 gap-1 text-xs text-gray-500"
-          >
-            <template #client>
-              <span class="min-w-0"
-                ><ClientLink truncate :client="consent.prompted_by_client"
-              /></span>
-            </template>
-          </i18n-t>
+          <ClientThrough :client="consent.prompted_by_client" />
         </SaTableCell>
         <SaTableActions>
           <ActionsDropdown
             :record="consentRecordName(consent)"
             :actions="actions"
-            @action="revokeTarget = consent"
+            @action="onRevoke(consent)"
           />
         </SaTableActions>
       </tr>
@@ -230,7 +211,7 @@ onMounted(async () => {
   </CollectionPage>
 
   <SaConfirmDialog
-    :open="revokeTarget !== null"
+    :open="revokeOpen"
     :confirm-label="t('pages.userConsents.revokeConfirm')"
     :loading="revokeLoading"
     :error="revokeError"

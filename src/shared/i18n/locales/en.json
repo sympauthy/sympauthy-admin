@@ -42,7 +42,8 @@
       "refresh": "Refresh"
     },
     "missingScopes": "Your token is not granted {scopes}.",
-    "server": "SympAuthy"
+    "server": "SympAuthy",
+    "through": "through {client}"
   },
   "terms": {
     "auditEvent": {
@@ -986,7 +987,6 @@
       "empty": "No security event matches.",
       "noReason": "None",
       "notProven": "Not proven",
-      "through": "through {client}",
       "events": {
         "signedIn": "Signed in",
         "signInRefused": "Sign-in refused",
@@ -1064,7 +1064,6 @@
       "empty": "No active consents.",
       "consentedAt": "Consented at",
       "lastUpdated": "Last updated",
-      "updatedThrough": "through {client}",
       "actions": "Actions",
       "record": {
         "firstParty": "the first-party clients of {audience}",

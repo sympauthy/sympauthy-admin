@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n'
 import { SaEmptyValue } from '@sympauthy/design'
-import { ClientLink } from '@/entities/client'
+import { ClientLink, ClientThrough } from '@/entities/client'
 import type { AuditEventActorResource } from '../model/AuditEventActorResource'
 import AuditEventUserLink from './AuditEventUserLink.vue'
 
@@ -20,17 +20,7 @@ const { t } = useI18n()
 <template>
   <template v-if="actor?.user_id">
     <AuditEventUserLink :user-id="actor.user_id" :user="actor.user" />
-    <i18n-t
-      v-if="actor.client"
-      keypath="pages.securityEvents.through"
-      tag="span"
-      scope="global"
-      class="flex min-w-0 gap-1 text-xs text-gray-500"
-    >
-      <template #client>
-        <span class="min-w-0"><ClientLink truncate :client="actor.client" /></span>
-      </template>
-    </i18n-t>
+    <ClientThrough v-if="actor.client" truncate :client="actor.client" />
   </template>
   <ClientLink v-else-if="actor?.client" truncate :client="actor.client" />
   <template v-else-if="actor?.server">{{ t('common.server') }}</template>

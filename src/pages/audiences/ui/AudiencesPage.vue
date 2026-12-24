@@ -41,11 +41,15 @@ onMounted(async () => {
       </SaTableHeader>
       <SaTableHeader fit hidden-below="sm">
         {{ t('terms.audience.registrationMode.label') }}
-        <DocHelpTooltip term="terms.audience.registrationMode" />
+        <template #help>
+          <DocHelpTooltip term="terms.audience.registrationMode" />
+        </template>
       </SaTableHeader>
       <SaTableHeader fit hidden-below="sm">
         {{ t('terms.audience.firstPartyConsent.label') }}
-        <DocHelpTooltip term="terms.audience.firstPartyConsent" />
+        <template #help>
+          <DocHelpTooltip term="terms.audience.firstPartyConsent" />
+        </template>
       </SaTableHeader>
       <SaTableHeader
         fit
