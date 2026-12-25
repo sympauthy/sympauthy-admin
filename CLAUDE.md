@@ -29,6 +29,10 @@ does not cover. If you end a deferral, say there why.
 
 Always run `nvm use` before any `npm` or `node` command.
 
+`@sympauthy/design` is installed from its git tag, so `.npmrc` sets `allow-git=all`: npm 12, which
+Renovate runs, refuses git dependencies by default. `root` is not enough, since `npm ci` counts the
+`git+ssh` URL in the lockfile as a transitive git dependency.
+
 ```sh
 npm run dev          # port 5174, proxies /api, /.well-known and /branding to localhost:8080
 npm run type-check   # vue-tsc over the sources and the templates
