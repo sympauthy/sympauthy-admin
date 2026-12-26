@@ -101,7 +101,7 @@
       "kind": {
         "help": "Whose consent a client acts under. A first_party client, written first-party in the configuration, is one of the audience's own applications: it shares the one consent the audience's first-party clients hold, so what the person agreed to through any of them covers the others. A third_party client, written third-party, is an outside party: the person consents to it on its own, on the consent page, whenever it asks for a scope they have not given it yet. See {link} for details.",
         "helpLinkText": "consent documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/concepts/authorization/consent.html"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/authorization/consent.html#who-shares-a-consent"
       }
     },
     "scope": {
@@ -158,7 +158,7 @@
         "label": "First-party consent",
         "help": "How the person's consent to the audience's first-party clients is obtained. automatic gives it without a page, for every scope a client asks for; prompted shows the consent page for the scopes the person has not consented to yet. A third-party client of the audience is always asked, whatever this says. See {link} for details.",
         "helpLinkText": "consent documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/concepts/authorization/consent.html"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/authorization/consent.html#when-the-end-user-is-asked"
       }
     },
     "invitation": {
@@ -403,7 +403,7 @@
       "status": {
         "help": "A grant is what a client was allowed — on a person's behalf, or on its own — and every token this server issues is issued under one. Its status says whether those tokens still work. See {link} for details.",
         "helpLinkText": "grants documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/concepts/grants/grant.html",
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/grants/grant.html#where-a-grant-stands",
         "values": {
           "live": "live",
           "revoked": "revoked",
@@ -1146,7 +1146,7 @@
       "about": "About steps",
       "help": "A session runs one type of flow — signing in for a client, setting up a second factor, linking a provider — and takes the person through it in steps, one page each. The view shows what the session holds for its type, and for each step in the order the session goes through them, with how far it got. See {link} for details.",
       "helpLinkText": "interactive flow documentation",
-      "helpLinkUrl": "https://sympauthy.github.io/concepts/authentication/interactive_flow.html",
+      "helpLinkUrl": "https://sympauthy.github.io/concepts/authentication/interactive_flow.html#types-and-steps",
       "noDebugInformation": "This step has nothing to say about the session.",
       "scopeCount": "{n} scope | {n} scopes",
       "checks": "Request parameters",
