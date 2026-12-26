@@ -37,8 +37,9 @@ const notFound = ref(false)
 const revokeGrantId = ref<string | null>(null)
 
 // A phone's record menu opens on the help of what the screen shows, as a user's does for its view,
-// and a grant has no views, so it links to what a grant is. Only a live grant is offered for
-// revoking: the server leaves any other as it is, so the action would succeed and change nothing.
+// and a grant has no views, so it links to what a grant is, at the statuses its status help explains.
+// Only a live grant is offered for revoking: the server leaves any other as it is, so the action would
+// succeed and change nothing.
 const actions = computed<ActionItem[]>(() => {
   const live = grant.value !== null && grantIsLive(grant.value)
   return [

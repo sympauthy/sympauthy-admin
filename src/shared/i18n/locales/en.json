@@ -73,26 +73,26 @@
       "required": {
         "help": "A claim the person must have a value for before the flow lets them back to the application, collected rather than left for a client to ask for later. See {link} for details.",
         "helpLinkText": "claim configuration documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/technical/configuration/claim.html#claims-id"
+        "helpLinkUrl": "https://sympauthy.github.io/reference/configuration/claim.html#claims-id"
       },
       "identifier": {
         "help": "An identifier claim is one of the values a person signs in with — an email address, a username, an employee number. A value belongs to one account across the whole set of them, and a provider asserting one is how a third-party sign-in reaches the account that already holds it rather than opening a second. See {link} for details.",
         "helpLinkText": "identifier claims documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/claims.html#identifier-claims"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/claims/#identifier-claims"
       }
     },
     "flow": {
       "id": {
         "help": "A flow is the set of pages this server sends a person to so they can sign in — the one SympAuthy ships, or another this deployment declared. Naming none falls back to the default client template's flow, and to the shipped one behind that. See {link} for details.",
         "helpLinkText": "flow configuration documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/technical/configuration/authorization.html#flows-id"
+        "helpLinkUrl": "https://sympauthy.github.io/reference/configuration/authorization.html#flows-id"
       }
     },
     "client": {
       "type": {
         "help": "A client is an application that delegates the sign-in of its users to this server. A confidential client can keep a secret, and authenticates with a client id and a secret — a server-side application, a backend job. A public client cannot, because its code runs where the person can read it — a single-page application, a mobile app — so it authenticates with its client id alone. See {link} for details.",
         "helpLinkText": "clients documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/client.html#confidential-and-public-clients",
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/clients/client.html#confidential-and-public-clients",
         "values": {
           "public": "Public",
           "confidential": "Confidential"
@@ -101,7 +101,7 @@
       "kind": {
         "help": "Whose consent a client acts under. A first_party client, written first-party in the configuration, is one of the audience's own applications: it shares the one consent the audience's first-party clients hold, so what the person agreed to through any of them covers the others. A third_party client, written third-party, is an outside party: the person consents to it on its own, on the consent page, whenever it asks for a scope they have not given it yet. See {link} for details.",
         "helpLinkText": "consent documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/consent.html"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/authorization/consent.html#who-shares-a-consent"
       }
     },
     "scope": {
@@ -118,7 +118,7 @@
       "status": {
         "help": "An account is one person this server authenticates and holds the claims of. A disabled one is refused when it signs in with a password, and told what somebody typing the wrong password is told; it keeps everything it holds, since disabling an account deletes nothing of it. See {link} for details.",
         "helpLinkText": "end-user management documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/end-user_management.html"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/accounts/end-user_management.html"
       },
       "mfaType": {
         "values": {
@@ -140,13 +140,13 @@
       "id": {
         "help": "An audience is a group of clients, and every token issued for one names the audience in its aud claim. Its first-party clients share one consent of the person, so a scope agreed to through any of them covers them all; a third-party client of the audience is consented to on its own. A client belongs to exactly one. See {link} for details.",
         "helpLinkText": "audiences documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/audience.html"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/clients/audience.html"
       },
       "registrationMode": {
         "label": "Registration mode",
         "help": "How somebody comes by an account in this audience. Open lets anybody sign up, invitation-only closes sign-up to everybody holding no invitation, open + invitations allows either, and closed leaves the Admin API as the only way an account is created. See {link} for details.",
         "helpLinkText": "registration modes documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/invitation.html#registration-modes",
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/accounts/invitation.html#registration-modes",
         "values": {
           "open": "open",
           "openInvitations": "open + invitations",
@@ -158,19 +158,19 @@
         "label": "First-party consent",
         "help": "How the person's consent to the audience's first-party clients is obtained. automatic gives it without a page, for every scope a client asks for; prompted shows the consent page for the scopes the person has not consented to yet. A third-party client of the audience is always asked, whatever this says. See {link} for details.",
         "helpLinkText": "consent documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/consent.html"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/authorization/consent.html#when-the-end-user-is-asked"
       }
     },
     "invitation": {
       "code": {
         "help": "An invitation is a single-use code somebody signs up with — how a person registers where the audience lets nobody sign up on their own, and a way to pre-fill claims of their account where it does. Only its first 8 characters are kept, to tell invitations apart: the whole code is shown once, when the invitation is created, and never again. See {link} for details.",
         "helpLinkText": "invitations documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/invitation.html"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/accounts/invitation.html"
       },
       "status": {
         "help": "Where the invitation stands: whether somebody can still sign up with it, and why nobody can once they cannot. See {link} for details.",
         "helpLinkText": "invitations documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/invitation.html",
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/accounts/invitation.html",
         "values": {
           "pending": "pending",
           "consumed": "consumed",
@@ -258,7 +258,7 @@
       "status": {
         "help": "A session is one person's trip through this server's own pages — signing in for an application, enrolling a second factor, confirming an action. An ongoing one is still in flight; completed, cancelled, failed and expired are what it ended as, and an expired one is a trip the person simply stopped. See {link} for details.",
         "helpLinkText": "session state documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/interactive_flow.html#the-session-state",
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/authentication/interactive_flow.html#the-session-state",
         "values": {
           "ongoing": "ongoing",
           "completed": "completed",
@@ -273,7 +273,7 @@
       "currentStep": {
         "help": "A session takes the person through steps, one page each, in an order its type of flow sets and the server may extend while it runs. A row names the step the person stands on, or stalled on where the session expired, and none once it completed, failed or was cancelled. Filtering by a step keeps every session carrying it, whether the person passed it, stands on it or has it still ahead. See {link} for details.",
         "helpLinkText": "interactive flow documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/interactive_flow.html#how-the-flow-progresses"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/authentication/interactive_flow.html#how-the-flow-progresses"
       },
       "debug": {
         "client_id": {
@@ -403,7 +403,7 @@
       "status": {
         "help": "A grant is what a client was allowed — on a person's behalf, or on its own — and every token this server issues is issued under one. Its status says whether those tokens still work. See {link} for details.",
         "helpLinkText": "grants documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/grant.html",
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/grants/grant.html#where-a-grant-stands",
         "values": {
           "live": "live",
           "revoked": "revoked",
@@ -559,7 +559,7 @@
         "label": "Grant types",
         "help": "The OAuth 2.1 grants this client may use: authorization_code sends a person through the sign-in flow, refresh_token trades a refresh token in for new ones, and client_credentials gets the client a token of its own with nobody signed in. See {link} for details.",
         "helpLinkText": "grant types documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/technical/configuration/client.html#clients-id-allowed-grant-types",
+        "helpLinkUrl": "https://sympauthy.github.io/reference/configuration/client.html#clients-id-allowed-grant-types",
         "detail": "How the client obtains tokens"
       },
       "scopes": "Scopes",
@@ -567,7 +567,7 @@
         "label": "Allowed scopes",
         "help": "The scopes this client may ask for: an authorization request naming one outside the list has it dropped rather than refused. A client the configuration restricts in no way reads as Every scope, and one allowed none reads as None. See {link} for details.",
         "helpLinkText": "client configuration documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/technical/configuration/client.html#clients-id",
+        "helpLinkUrl": "https://sympauthy.github.io/reference/configuration/client.html#clients-id",
         "detail": "No scope the client may request | {n} scope the client may request | {n} scopes the client may request",
         "detailUnrestricted": "Any scope the client asks for"
       },
@@ -593,7 +593,7 @@
         "label": "Receiver",
         "help": "A receiver is a service of yours this server sends a client's callbacks to, declared once in the configuration and shared by every client referencing it. The one receiving authorization is asked which scopes to grant, before this deployment's own granting rules run. See {link} for details.",
         "helpLinkText": "receivers documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/client.html#receivers"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/clients/client.html#receivers"
       },
       "receiverUrl": "URL",
       "receiverCallbacks": "Callbacks",
@@ -602,7 +602,7 @@
         "label": "On failure",
         "help": "What this client's authorizations do when the receiver of authorization does not answer — a timeout, an error, a host that is down. It is the client's own, so two clients sharing a receiver may differ. deny_all denies every scope the request asked for; fallback_to_rules applies this deployment's granting rules as though no receiver were referenced. See {link} for details.",
         "helpLinkText": "failure behaviour documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/technical/authorization_webhook.html#failure-behavior"
+        "helpLinkUrl": "https://sympauthy.github.io/integrate/beyond_sign_in/authorization_webhook.html#failure-behavior"
       },
       "notFound": "This server's configuration declares no client with this identifier. It may have been removed since the grant, session or consent naming it was recorded."
     },
@@ -674,24 +674,24 @@
         "label": "Status",
         "help": "Whether this deployment serves the scope. A request naming a disabled one is refused as unsupported, and this list is the only place such a scope appears — everything that decides what a token may carry reads the enabled ones. See {link} for details.",
         "helpLinkText": "scope configuration documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/technical/configuration/scope.html#scopes-id"
+        "helpLinkUrl": "https://sympauthy.github.io/reference/configuration/scope.html#scopes-id"
       },
       "type": {
         "label": "Type",
         "help": "A scope is a named permission a client asks for, and that this server records in the token it issues. A consentable scope protects the person's claims and nothing but their consent grants it; a grantable one protects a resource and this deployment's granting rules decide it rather than the person; a client scope belongs to the client itself and needs no person at all. See {link} for details.",
         "helpLinkText": "scopes documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/scope.html"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/authorization/scope.html"
       },
       "origin": {
         "help": "Who defined the scope: the OAuth 2 or OpenID Connect specifications, SympAuthy itself, or this deployment's configuration. A scope of your own is asked for, granted and carried exactly like a standard one. See {link} for details.",
         "helpLinkText": "custom scopes documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/scope.html#custom-scopes"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/authorization/scope.html#custom-scopes"
       },
       "claims": {
         "label": "Claims",
         "help": "The claims a client may read once the person has consented to this scope. Only a consentable scope protects claims, so every other kind lists none. See {link} for details.",
         "helpLinkText": "consentable scopes documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/scope.html#consentable-scope"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/authorization/scope.html#consentable-scope"
       },
       "enabled": "enabled",
       "disabled": "disabled",
@@ -875,12 +875,12 @@
         "label": "Kind",
         "help": "Whose the claim's value is, which decides who may write it. A personal claim is the person's: collected from them, and disclosed to a client once they agreed to a scope. An application claim is a backend's, attached to the person, and never typed by them. A claim this server computes itself is of neither kind and carries none. See {link} for details.",
         "helpLinkText": "claim kinds documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/claim_kinds.html"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/claims/kinds.html"
       },
       "origin": {
         "help": "Who named the claim: the OpenID Connect specification, or this deployment itself. A name of either kind says nothing about whose the value is or who may read it — a client is told a claim of your own exactly like a standard one. See {link} for details.",
         "helpLinkText": "claim names documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/claims.html#standard-and-custom-claim-names"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/claims/#standard-and-custom-claim-names"
       },
       "tags": "Tags",
       "publishedIn": {
@@ -888,7 +888,7 @@
         "count": "{n} place | {n} places",
         "help": "Where the claim's value travels once it leaves this server: the ID token, the userinfo response, the access token and the introspection response each carry it. The discovery document advertises the claim's name alone, so a client learns the claim exists without being told anybody's value. A claim published nowhere is carried by no token and stays readable through this panel. See {link} for details.",
         "helpLinkText": "claim exposure documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/claims.html#where-a-claim-is-exposed"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/claims/#where-a-claim-is-exposed"
       },
       "search": "Search claims..."
     },
@@ -1031,7 +1031,7 @@
       "about": "About claims",
       "help": "A claim is a piece of information this server holds about a person — their name, their email address, a tier a backend computed. These are the values this account holds, with when each was collected and whether it has been verified. See {link} for details.",
       "helpLinkText": "claims documentation",
-      "helpLinkUrl": "https://sympauthy.github.io/functional/claims.html",
+      "helpLinkUrl": "https://sympauthy.github.io/concepts/claims/",
       "claim": "Claim",
       "notCollected": "not collected",
       "requiredNotCollected": "required, not collected",
@@ -1047,19 +1047,19 @@
       "about": "About consents",
       "help": "A consent is the person's agreement to disclose some of their claims, given in the flow when a client asked for a scope. The first-party clients of an audience share one consent, so what the person agreed to through any of them covers the others; a third-party client holds a consent of its own, which no other client reads. See {link} for details.",
       "helpLinkText": "consents documentation",
-      "helpLinkUrl": "https://sympauthy.github.io/functional/consent.html",
+      "helpLinkUrl": "https://sympauthy.github.io/concepts/authorization/consent.html",
       "client": {
         "label": "Client",
         "firstParty": "First-party clients",
         "help": "Whom the consent was given to: a third-party client, which holds it alone, or the first-party clients of its audience, which share it. The client that last prompted the person for it is named under Last updated. See {link} for details.",
         "helpLinkText": "audience and consent documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/audience.html#how-audiences-affect-consent"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/clients/audience.html#how-audiences-affect-consent"
       },
       "scopes": {
         "label": "Consented scopes",
         "help": "The scopes the person agreed to disclose under this consent. By the person are those they accepted on the consent page; Automatically are those consented without one, which the person is asked for wherever the consent page is shown. A grantable scope is never one of them — this deployment's granting rules decide those as a token is issued — so a client may hold scopes that appear nowhere here. See {link} for details.",
         "helpLinkText": "scope granting rules documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/user_authorization.html#scope-granting-rules"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/authorization/user_authorization.html#scope-granting-rules"
       },
       "empty": "No active consents.",
       "consentedAt": "Consented at",
@@ -1085,12 +1085,12 @@
       "about": "About MFA methods",
       "help": "Multi-factor authentication methods registered by this user. Removing a method will require the user to set it up again. See {link} for details.",
       "helpLinkText": "authentication documentation",
-      "helpLinkUrl": "https://sympauthy.github.io/functional/authentication.html#multi-factor-authentication-mfa",
+      "helpLinkUrl": "https://sympauthy.github.io/concepts/authentication/#multi-factor-authentication-mfa",
       "type": {
         "label": "Type",
         "help": "The kind of second factor the person registered: a time-based one-time password read from an authenticator app, or a passkey their device unlocks with a fingerprint, their face or a PIN. A passkey also signs them in on its own. See {link} for details.",
         "helpLinkText": "MFA documentation",
-        "helpLinkUrl": "https://sympauthy.github.io/functional/authentication.html#multi-factor-authentication-mfa"
+        "helpLinkUrl": "https://sympauthy.github.io/concepts/authentication/#multi-factor-authentication-mfa"
       },
       "registeredAt": "Registered at",
       "empty": "No MFA methods registered.",
@@ -1107,7 +1107,7 @@
       "about": "About provider links",
       "help": "External identity providers linked to this user's account. Unlinking a provider will prevent the user from signing in with it. See {link} for details.",
       "helpLinkText": "providers documentation",
-      "helpLinkUrl": "https://sympauthy.github.io/functional/authentication.html#third-party-providers",
+      "helpLinkUrl": "https://sympauthy.github.io/concepts/authentication/#third-party-providers",
       "provider": "Provider",
       "subject": {
         "label": "Subject",
@@ -1129,7 +1129,7 @@
       "about": "About security contexts",
       "help": "A security context is a place a session was driven from: one address, one user agent, and where the edge in front of this server says that address is. One entry per place, counting the requests that came from each rather than repeating them. Only a place where a credential was actually proven carries a proven date — anybody holding the session's state can produce the others. The list is bounded: once it is full, a request from a new place rolls out the one seen least recently, and a proven place is the last to go. See {link} for details.",
       "helpLinkText": "security context documentation",
-      "helpLinkUrl": "https://sympauthy.github.io/technical/configuration/security-context.html",
+      "helpLinkUrl": "https://sympauthy.github.io/reference/configuration/security-context.html",
       "ip": "IP",
       "userAgent": "User agent",
       "location": "Location",
@@ -1146,7 +1146,7 @@
       "about": "About steps",
       "help": "A session runs one type of flow — signing in for a client, setting up a second factor, linking a provider — and takes the person through it in steps, one page each. The view shows what the session holds for its type, and for each step in the order the session goes through them, with how far it got. See {link} for details.",
       "helpLinkText": "interactive flow documentation",
-      "helpLinkUrl": "https://sympauthy.github.io/functional/interactive_flow.html",
+      "helpLinkUrl": "https://sympauthy.github.io/concepts/authentication/interactive_flow.html#types-and-steps",
       "noDebugInformation": "This step has nothing to say about the session.",
       "scopeCount": "{n} scope | {n} scopes",
       "checks": "Request parameters",
@@ -1162,7 +1162,7 @@
       "about": "About failures",
       "help": "What the session ended with, offered by one that failed and by one its expiry ended — nothing refused an expired session, the person simply stopped, and the flow told them so all the same. Every field below explains itself. See {link} for details.",
       "helpLinkText": "error handling documentation",
-      "helpLinkUrl": "https://sympauthy.github.io/functional/interactive_flow.html#error-handling",
+      "helpLinkUrl": "https://sympauthy.github.io/concepts/authentication/interactive_flow.html#error-handling",
       "notFailed": "This session has not ended in a failure. It carries nothing to read here.",
       "nothingRecorded": "This session ended in a failure the server recorded nothing about — no code, no message, no values. Its status is all there is to read of it.",
       "errorDetailsId": {
