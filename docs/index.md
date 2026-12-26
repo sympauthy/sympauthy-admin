@@ -72,3 +72,10 @@ an agent when a file it governs is read.
   did not match its schema all end up as a message on the screen that asked for it.
 - **Keep the structure checked, not agreed.** Steiger, ESLint, Prettier and the type-checker run in
   CI, so the layering in these documents is enforced rather than remembered.
+
+## Release notes
+
+`release-notes/` holds a file per version released, written by a person and by the release rather
+than to [the documentation standard](docs-standard.md); the server's
+[releasing](https://github.com/sympauthy/sympauthy/blob/main/docs/design/releasing.md#a-versions-notes)
+says what one holds.
