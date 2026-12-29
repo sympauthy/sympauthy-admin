@@ -76,6 +76,9 @@ One frame per screen to compare, side by side; stop the server when done.
 is the next release; read the list rather than assuming which one it is, since it moves as releases
 ship.
 
+**A milestone is named by the version it releases, in full: `X.Y.Z`**, the tag `vX.Y.Z` without its
+`v` — `0.6.0`, never `0.6`. `Future` holds what no release is planned for yet; it is not a version.
+
 ## Pull requests
 
 **A pull request is squash-merged, and its branch deleted on both sides.** The history is therefore
